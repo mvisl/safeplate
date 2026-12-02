@@ -383,8 +383,8 @@
     const label = editing ? "My card" : "Edit ingredients";
     shortcut.hidden = false;
     shortcut.disabled = editing && !hasItems();
-    byId("toggle-search").hidden = !editing;
-    if (!editing && !searchPanel.hidden) toggleSearch(false, false);
+    searchShell.hidden = !editing;
+    if (!editing && !searchPanel.inert) toggleSearch(false, false);
     shortcut.dataset.action = editing ? "qr" : "edit";
     shortcut.setAttribute("aria-label", label);
     shortcut.title = label;
@@ -417,40 +417,33 @@
   searchField.addEventListener("beforeinput", (event) => {
     if (event.inputType === "insertParagraph" || event.inputType === "insertLineBreak") event.preventDefault();
   });
-  const clearSearch = byId("clear-search");
   function updateSearch() {
     const empty = !searchField.textContent.trim();
     searchField.dataset.empty = String(empty);
     byId("setup").classList.toggle("is-filtering", !empty);
-    clearSearch.hidden = !searchField.textContent;
     renderResults();
   }
-  function resetSearch() {
-    searchField.textContent = "";
-    updateSearch();
-    searchField.focus({preventScroll: true});
-  }
-  searchField.addEventListener("input", updateSearch);
-  searchField.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      if (searchField.textContent) resetSearch();
-      else toggleSearch(false);
-    }
-  });
-  clearSearch.onclick = resetSearch;
+  const searchShell = byId("header-search");
   const searchToggle = byId("toggle-search");
   const searchPanel = byId("ingredient-search");
   function toggleSearch(open, restoreFocus = true) {
-    searchPanel.hidden = !open;
+    searchShell.classList.toggle("is-open", open);
+    searchPanel.inert = !open;
     searchToggle.setAttribute("aria-expanded", String(open));
-    if (open) searchField.focus();
+    if (open) searchField.focus({preventScroll: true});
     else {
       searchField.textContent = "";
       updateSearch();
       if (restoreFocus) searchToggle.focus({preventScroll: true});
     }
   }
+  searchField.addEventListener("input", updateSearch);
+  searchPanel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      toggleSearch(false);
+    }
+  });
   searchToggle.onclick = () => toggleSearch(true);
   byId("close-search").onclick = () => toggleSearch(false);
   searchField.parentElement.addEventListener("click", (event) => {
