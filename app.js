@@ -86,7 +86,7 @@
     byId("desktop-empty").hidden = currentItems.length > 0;
     byId("selection-status").textContent = `${currentItems.length} ingredients selected`;
     byId("show").disabled = !hasItems();
-    byId("edit").hidden = !hasItems();
+    updateShortcut();
     tray.replaceChildren(...currentItems.map((item) => {
       const li = el("li");
       const button = el("button");
@@ -287,17 +287,32 @@
     }
   }, true);
 
+  function updateShortcut() {
+    const shortcut = byId("edit");
+    const editing = !byId("setup").hidden;
+    const label = editing ? "Show QR card" : "Edit ingredients";
+    shortcut.hidden = !hasItems();
+    shortcut.dataset.action = editing ? "qr" : "edit";
+    shortcut.setAttribute("aria-label", label);
+    shortcut.title = label;
+  }
+
   function openCard() {
     if (!hasItems()) return;
     renderCard();
     face(false);
     byId("setup").hidden = true;
     byId("present").hidden = false;
-    byId("edit").hidden = false;
+    updateShortcut();
     byId("saved-message").textContent = storageAvailable ? "Profile saved in this browser." : "This browser could not save the profile.";
     window.scrollTo(0, 0);
   }
   byId("edit").onclick = () => {
+    if (!byId("setup").hidden) {
+      openCard();
+      byId("front").focus({preventScroll: true});
+      return;
+    }
     byId("present").hidden = true;
     byId("setup").hidden = false;
     updateSelection();

@@ -10,14 +10,14 @@
   background: #211b16;
   color: inherit;
 }
-.edit-ingredients span {
+.edit-ingredients .check-line {
   position: relative;
   margin-left: 9px;
   width: 11px;
   height: 1.5px;
   background: currentColor;
 }
-.edit-ingredients span::before {
+.edit-ingredients .check-line::before {
   content: "";
   position: absolute;
   left: -8px;
@@ -435,4 +435,19 @@ html, body {
     animation: none;
     --fold-size: var(--drag-fold, 56px);
   }
+}
+
+.edit-ingredients:not([data-action="qr"]) .qr-glyph,
+.edit-ingredients[data-action="qr"] .check-line { display: none; }
+.qr-glyph {
+  width: 17px;
+  height: 17px;
+  background:
+    linear-gradient(currentColor,currentColor) 0 0 / 6px 6px,
+    linear-gradient(currentColor,currentColor) 100% 0 / 6px 6px,
+    linear-gradient(currentColor,currentColor) 0 100% / 6px 6px,
+    linear-gradient(currentColor,currentColor) 100% 100% / 3px 3px,
+    linear-gradient(currentColor,currentColor) 64% 72% / 3px 3px,
+    linear-gradient(currentColor,currentColor) 84% 52% / 3px 3px;
+  background-repeat: no-repeat;
 }
