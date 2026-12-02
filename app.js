@@ -72,7 +72,7 @@
       state.dismissed.push(id);
       persist();
       updateSelection();
-      (byId("selected").querySelector(".suggestion-chip button") || byId("search"))
+      (byId("selected").querySelector(".suggestion-chip button") || byId("setup-title"))
         .focus({preventScroll:true});
     };
     li.append(add, dismiss);
@@ -104,7 +104,7 @@
         persist();
         renderResults();
         updateSelection();
-        (byId("selected").querySelector("button") || byId("search")).focus();
+        (byId("selected").querySelector("button") || byId("setup-title")).focus({preventScroll:true});
       };
       li.append(button);
       return li;
@@ -130,7 +130,7 @@
     return image;
   }
   function renderResults() {
-    const query = fold(byId("search").value.trim());
+    const query = fold(byId("search").textContent.trim().replace(/\s+/g, " "));
     const list = alphabeticCatalog.filter((item) => query
       ? [item.en, item.it, known.get(item.category)?.en, known.get(item.category)?.it].some((value) => value && fold(value).includes(query))
       : !item.category);
@@ -321,7 +321,17 @@
     window.scrollTo(0, 0);
     byId("setup-title").focus({preventScroll:true});
   };
-  byId("search").oninput = renderResults;
+  const searchField = byId("search");
+  searchField.addEventListener("beforeinput", (event) => {
+    if (event.inputType === "insertParagraph" || event.inputType === "insertLineBreak") event.preventDefault();
+  });
+  searchField.addEventListener("input", () => {
+    searchField.dataset.empty = String(!searchField.textContent.trim());
+    renderResults();
+  });
+  searchField.parentElement.addEventListener("click", (event) => {
+    if (event.target !== searchField) searchField.focus({preventScroll: true});
+  });
   byId("show").onclick = () => { openCard(); byId("front").focus({preventScroll:true}); };
   byId("front").onclick = () => turn(true);
   byId("back").addEventListener("click", (event) => {

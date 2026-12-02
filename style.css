@@ -59,7 +59,7 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   transform: rotate(45deg);
   transform-origin: left center;
 }
-.search input {
+.search .search-field {
   flex: 1;
   min-width: 0;
   min-height: 44px;
@@ -67,9 +67,15 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   padding: 10px 0;
   background: none;
   color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  outline: none;
 }
-.search input:focus-visible { outline: none; }
-.search input::placeholder { color: #b2a49a; }
+.search-field[data-empty="true"]::before {
+  content: "Search ingredients";
+  color: #b2a49a;
+  pointer-events: none;
+}
 @media (forced-colors: active) {
   .search:focus-within { outline: 2px solid Highlight; }
 }ul{padding:0;list-style:none;margin:0}.results{border-radius:16px;overflow:hidden;margin-top:1rem;background:var(--paper);color:var(--ink)}.results label{display:flex;align-items:center;gap:14px;padding:7px 14px;min-height:62px;cursor:pointer}.results li+li{border-top:1px solid #59463726}.results input[type="checkbox"] {
