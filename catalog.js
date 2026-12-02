@@ -3,228 +3,266 @@ const catalog = [
     "id": "peanuts",
     "en": "Peanuts",
     "it": "Arachidi",
-    "category": ""
+    "category": "",
+    "image": "assets/peanuts.png"
   },
   {
     "id": "sesame",
     "en": "Sesame",
     "it": "Sesamo",
-    "category": ""
+    "category": "",
+    "image": "assets/sesame.png"
   },
   {
     "id": "milk",
     "en": "Milk",
     "it": "Latte",
-    "category": ""
+    "category": "",
+    "image": "assets/milk.png"
   },
   {
     "id": "eggs",
     "en": "Eggs",
     "it": "Uova",
-    "category": ""
+    "category": "",
+    "image": "assets/eggs.png"
   },
   {
     "id": "wheat",
     "en": "Wheat",
     "it": "Grano",
-    "category": ""
+    "category": "",
+    "image": "assets/wheat.png"
   },
   {
     "id": "soy",
     "en": "Soy",
     "it": "Soia",
-    "category": ""
+    "category": "",
+    "image": "assets/soy.png"
   },
   {
     "id": "tree-nuts",
     "en": "Tree nuts",
     "it": "Frutta a guscio",
-    "category": ""
+    "category": "",
+    "image": "assets/tree-nuts.png"
   },
   {
     "id": "fish",
     "en": "Fish",
     "it": "Pesce",
-    "category": ""
+    "category": "",
+    "image": "assets/fish.png"
   },
   {
     "id": "crustaceans",
     "en": "Crustaceans",
     "it": "Crostacei",
-    "category": ""
+    "category": "",
+    "image": "assets/crustaceans.png"
   },
   {
     "id": "molluscs",
     "en": "Molluscs",
     "it": "Molluschi",
-    "category": ""
+    "category": "",
+    "image": "assets/molluscs.png"
   },
   {
     "id": "celery",
     "en": "Celery",
     "it": "Sedano",
-    "category": ""
+    "category": "",
+    "image": "assets/celery.png"
   },
   {
     "id": "mustard",
     "en": "Mustard",
     "it": "Senape",
-    "category": ""
+    "category": "",
+    "image": "assets/mustard.png"
   },
   {
     "id": "lupin",
     "en": "Lupin",
     "it": "Lupini",
-    "category": ""
+    "category": "",
+    "image": "assets/lupin.png"
   },
   {
     "id": "sulphites",
     "en": "Sulphites",
     "it": "Solfiti",
-    "category": ""
+    "category": "",
+    "image": "assets/sulphites.png"
   },
   {
     "id": "chickpeas",
     "en": "Chickpeas",
     "it": "Ceci",
-    "category": ""
+    "category": "",
+    "image": "assets/chickpeas.png"
   },
   {
     "id": "chickpea-flour",
     "en": "Chickpea flour",
     "it": "Farina di ceci",
-    "category": ""
+    "category": "",
+    "image": "assets/chickpea-flour.png"
   },
   {
     "id": "peas",
     "en": "Peas",
     "it": "Piselli",
-    "category": ""
+    "category": "",
+    "image": "assets/peas.png"
   },
   {
     "id": "lentils",
     "en": "Lentils",
     "it": "Lenticchie",
-    "category": ""
+    "category": "",
+    "image": "assets/lentils.png"
   },
   {
     "id": "fava-beans",
     "en": "Fava beans",
     "it": "Fave",
-    "category": ""
+    "category": "",
+    "image": "assets/fava-beans.png"
   },
   {
     "id": "kidney-beans",
     "en": "Kidney beans",
     "it": "Fagioli rossi",
-    "category": ""
+    "category": "",
+    "image": "assets/kidney-beans.png"
   },
   {
     "id": "black-beans",
     "en": "Black beans",
     "it": "Fagioli neri",
-    "category": ""
+    "category": "",
+    "image": "assets/black-beans.png"
   },
   {
     "id": "cannellini-beans",
     "en": "Cannellini beans",
     "it": "Fagioli cannellini",
-    "category": ""
+    "category": "",
+    "image": "assets/cannellini-beans.png"
   },
   {
     "id": "almond",
     "en": "Almonds",
     "it": "Mandorle",
-    "category": "tree-nuts"
+    "category": "tree-nuts",
+    "image": "assets/almond.png"
   },
   {
     "id": "hazelnut",
     "en": "Hazelnuts",
     "it": "Nocciole",
-    "category": "tree-nuts"
+    "category": "tree-nuts",
+    "image": "assets/hazelnut.png"
   },
   {
     "id": "walnut",
     "en": "Walnuts",
     "it": "Noci",
-    "category": "tree-nuts"
+    "category": "tree-nuts",
+    "image": "assets/walnut.png"
   },
   {
     "id": "cashew",
     "en": "Cashews",
     "it": "Anacardi",
-    "category": "tree-nuts"
+    "category": "tree-nuts",
+    "image": "assets/cashew.png"
   },
   {
     "id": "pistachio",
     "en": "Pistachios",
     "it": "Pistacchi",
-    "category": "tree-nuts"
+    "category": "tree-nuts",
+    "image": "assets/pistachio.png"
   },
   {
     "id": "pecan",
     "en": "Pecans",
     "it": "Noci pecan",
-    "category": "tree-nuts"
+    "category": "tree-nuts",
+    "image": "assets/pecan.png"
   },
   {
     "id": "brazil-nut",
     "en": "Brazil nuts",
     "it": "Noci del Brasile",
-    "category": "tree-nuts"
+    "category": "tree-nuts",
+    "image": "assets/brazil-nut.png"
   },
   {
     "id": "macadamia",
     "en": "Macadamia nuts",
     "it": "Noci di macadamia",
-    "category": "tree-nuts"
+    "category": "tree-nuts",
+    "image": "assets/macadamia.png"
   },
   {
     "id": "shrimp",
     "en": "Shrimp / prawns",
     "it": "Gamberi",
-    "category": "crustaceans"
+    "category": "crustaceans",
+    "image": "assets/shrimp.png"
   },
   {
     "id": "crab",
     "en": "Crab",
     "it": "Granchio",
-    "category": "crustaceans"
+    "category": "crustaceans",
+    "image": "assets/crab.png"
   },
   {
     "id": "lobster",
     "en": "Lobster",
     "it": "Astice",
-    "category": "crustaceans"
+    "category": "crustaceans",
+    "image": "assets/lobster.png"
   },
   {
     "id": "crayfish",
     "en": "Crayfish",
     "it": "Gamberi di fiume",
-    "category": "crustaceans"
+    "category": "crustaceans",
+    "image": "assets/crayfish.png"
   },
   {
     "id": "mussels",
     "en": "Mussels",
     "it": "Cozze",
-    "category": "molluscs"
+    "category": "molluscs",
+    "image": "assets/mussels.png"
   },
   {
     "id": "clams",
     "en": "Clams",
     "it": "Vongole",
-    "category": "molluscs"
+    "category": "molluscs",
+    "image": "assets/clams.png"
   },
   {
     "id": "oysters",
     "en": "Oysters",
     "it": "Ostriche",
-    "category": "molluscs"
+    "category": "molluscs",
+    "image": "assets/oysters.png"
   },
   {
     "id": "squid",
     "en": "Squid",
     "it": "Calamari",
-    "category": "molluscs"
+    "category": "molluscs",
+    "image": "assets/squid.png"
   }
 ];

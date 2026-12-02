@@ -2,7 +2,6 @@
   const byId = (id) => document.getElementById(id);
   const key = "safeplate.profile.v1";
   const known = new Map(catalog.map((item) => [item.id, item]));
-  const illustrated = new Set(["peanuts", "sesame", "wheat", "milk", "soy", "almond"]);
   const copy = {
     en: { heading: "I have a food allergy", note: "Original wording · untranslated",
       request: "Could you ask the kitchen to check these ingredients in this dish, including in flour or coatings, and check whether frying oil, cookware or utensils are shared?" },
@@ -58,6 +57,17 @@
       return li;
     }));
   }
+  function ingredientArt(item) {
+    const image = el(item.image ? "img" : "span");
+    image.className = "ingredient-art";
+    if (item.image) {
+      image.src = item.image;
+      image.alt = "";
+    } else {
+      image.setAttribute("aria-hidden", "true");
+    }
+    return image;
+  }
   function renderResults() {
     const query = fold(byId("search").value.trim());
     const list = catalog.filter((item) => query
@@ -65,9 +75,6 @@
       : !item.category);
     byId("results").replaceChildren(...list.map((item) => {
       const li = el("li"), label = el("label"), text = el("span", item.en), check = el("input");
-      const icon = el(illustrated.has(item.id) ? "img" : "span");
-      if (icon.tagName === "IMG") { icon.src = "assets/" + item.id + ".png"; icon.alt = ""; }
-      else icon.className = "illustration-space";
       if (item.category) text.append(el("small", known.get(item.category)?.en));
       check.type = "checkbox";
       check.checked = state.ids.includes(item.id);
@@ -76,7 +83,7 @@
         persist();
         updateSelection();
       };
-      label.append(icon, text, check);
+      label.append(ingredientArt(item), text, check);
       li.append(label);
       return li;
     }));
@@ -117,8 +124,10 @@
     byId("request").textContent = strings.request;
     const rows = items();
     byId("ingredients").replaceChildren(...rows.map((item) => {
-      const row = el("li", item[language]);
-      if (item.custom) row.append(el("small", strings.note));
+      const row = el("li");
+      const text = el("span", item[language]);
+      if (item.custom) text.append(el("small", strings.note));
+      row.append(ingredientArt(item), text);
       return row;
     }));
     drawQR([strings.heading, ...rows.map((item) => item[language] + (item.custom ? " — " + strings.note : "")), strings.request].join("\n"));
