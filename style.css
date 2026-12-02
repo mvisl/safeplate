@@ -218,7 +218,7 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   display: flex;
   flex-wrap: wrap;
   align-content: start;
-  gap: 8px 10px;
+  gap: 12px 8px;
   min-height: 0;
   max-height: min(27dvh, 210px);
   overflow: auto;
@@ -233,7 +233,7 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   align-items: center;
   gap: 12px;
   background: #30261f;
-  padding: 8px 17px;
+  padding: 12px 14px;
   font-size: 1rem;
 }
 .remove-mark { margin-inline-start: 3px; color: #e3c4a8; font-size: 1.12rem; }
