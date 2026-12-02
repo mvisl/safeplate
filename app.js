@@ -36,13 +36,21 @@
     ...state.custom.map((name) => ({ en: name, it: name, custom: true }))];
   const fold = (s) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-  function updateSelection() {
-    byId("chosen").hidden = !hasItems();
+  function updateSelection(added) {
+    const tray = byId("selected");
+    const currentScroll = tray.scrollLeft;
+    const currentItems = items();
+    byId("selection-status").textContent = `${currentItems.length} ingredients selected`;
     byId("show").disabled = !hasItems();
     byId("edit").hidden = !hasItems();
-    byId("selected").replaceChildren(...items().map((item) => {
+    tray.replaceChildren(...currentItems.map((item) => {
       const li = el("li");
-      const button = el("button", item.en + " ×");
+      const button = el("button");
+      const remove = el("span", "×");
+      remove.className = "remove-mark";
+      remove.setAttribute("aria-hidden", "true");
+      button.append(ingredientArt(item), el("span", item.en), remove);
+      if ((item.id || item.en) === added) li.classList.add("just-added");
       button.type = "button";
       button.setAttribute("aria-label", "Remove " + item.en);
       button.onclick = () => {
@@ -56,6 +64,12 @@
       li.append(button);
       return li;
     }));
+    tray.scrollLeft = currentScroll;
+    const chip = tray.querySelector(".just-added");
+    if (chip) {
+      const overflow = chip.getBoundingClientRect().right - tray.getBoundingClientRect().right + 5;
+      if (overflow > 0) tray.scrollLeft += overflow;
+    }
   }
   function ingredientArt(item) {
     const image = el(item.image ? "img" : "span");
@@ -81,7 +95,7 @@
       check.onchange = () => {
         state.ids = check.checked ? [...state.ids, item.id] : state.ids.filter((id) => id !== item.id);
         persist();
-        updateSelection();
+        updateSelection(check.checked ? item.id : undefined);
       };
       label.append(ingredientArt(item), text, check);
       li.append(label);
@@ -208,7 +222,7 @@
     state.custom.push(name);
     input.value = "";
     persist();
-    updateSelection();
+    updateSelection(name);
   };
   byId("custom-name").oninput = (event) => event.target.setCustomValidity("");
   if (hasItems()) openCard();
