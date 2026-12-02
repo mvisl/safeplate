@@ -375,17 +375,25 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
 #selected .suggestion-chip {
   display: flex;
   align-items: stretch;
-  border: 1px dashed #b49376;
+  border: 1px dashed #e3c4a8;
   border-radius: 24px;
-  color: #e8ccb2;
+  color: var(--paper);
+  opacity: .4;
+  transition: opacity .18s ease;
 }
+#selected .suggestion-chip:hover,
+#selected .suggestion-chip:focus-within { opacity: .9; }
 #selected .suggestion-chip button {
   min-inline-size: 0;
-  min-height: 44px;
   border: 0;
-  padding: 9px 13px;
+  padding: 12px 0 12px 14px;
   background: transparent;
+  overflow-wrap: anywhere;
   text-align: start;
 }
-#selected .suggestion-chip button:last-child { padding-inline: 8px 12px; }
-#selected .suggestion-chip button:hover { background: #e3bb821c; }
+#selected .suggestion-chip button:last-child {
+  flex: none;
+  padding-inline: 15px 14px;
+  color: #e3c4a8;
+  font-size: 1.12rem;
+}

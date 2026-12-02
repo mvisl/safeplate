@@ -54,7 +54,7 @@
     const li = el("li");
     li.className = "suggestion-chip";
     li.title = reason;
-    const add = el("button", "＋ " + name);
+    const add = el("button", name);
     add.type = "button";
     add.setAttribute("aria-label", "Add suggested ingredient: " + name + ". " + reason);
     const dismiss = el("button", "×");
