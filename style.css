@@ -102,11 +102,6 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .5rem}h2
   flex: 0 0 48px;
   object-fit: contain;
 }
-img.ingredient-art {
-  mask-image: linear-gradient(to right, transparent, #000 8% 92%, transparent),
-              linear-gradient(to bottom, transparent, #000 8% 92%, transparent);
-  mask-composite: intersect;
-}
 .back li { display: flex; align-items: center; gap: 12px; }
 .back .ingredient-art { width: 56px; height: 56px; flex-basis: 56px; }
 .back li > span { min-width: 0; }small{display:block;opacity:.78}#selected button,#custom button{border:1px solid #e3bb8250;border-radius:24px;background:#28201a;color:inherit;padding:4px 13px}#custom{margin-top:18px}#custom label{display:block;margin-bottom:5px}#custom div{display:flex;gap:8px}#custom input{min-width:0;flex:1;border:1px solid #e3bb8250;background:#211b16;color:inherit;border-radius:10px;padding:10px}.footer{position:sticky;bottom:0;padding:19px 0 max(12px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,#15110e 40%)}.primary{border:0;border-radius:26px;background:var(--accent);color:white;padding:12px 24px;font-weight:650}.primary:disabled{opacity:.65;cursor:default}.primary span{margin-left:8px}
@@ -183,42 +178,37 @@ img.ingredient-art {
 }
 
 #chosen {
-  height: 0;
+  display: grid;
+  grid-template-rows: 0fr;
   margin-block-start: 0;
-  overflow: hidden;
-  transition: height .24s cubic-bezier(.22,.61,.36,1), margin-block-start .24s ease;
+  transition: grid-template-rows .24s cubic-bezier(.22,.61,.36,1), margin-block-start .24s ease;
 }
-#chosen.has-selection { height: 62px; margin-block-start: 6px; }
+#chosen.has-selection { grid-template-rows: 1fr; margin-block-start: 6px; }
 @media (prefers-reduced-motion: reduce) {
   #chosen { transition: none; }
 }
 #selected {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 62px;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 8px 10px;
+  min-height: 0;
+  max-height: min(27dvh, 210px);
+  overflow: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: 4px;
+  padding-inline: 4px;
 }
-#selected li { flex: 0 0 auto; }
+#chosen.has-selection #selected { padding-block: 5px; }
+#selected li { max-inline-size: 100%; }
 #selected button {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   background: #30261f;
-  padding: 6px 14px 6px 10px;
-  font-size: .87rem;
+  padding: 8px 17px;
+  font-size: 1rem;
 }
-#selected .ingredient-art {
-  width: 26px;
-  height: 26px;
-  flex-basis: 26px;
-  border-radius: 50%;
-  background: var(--paper);
-}
-#selected span.ingredient-art { display: none; }
 .remove-mark { margin-inline-start: 3px; color: #e3c4a8; font-size: 1.12rem; }
 .results { margin-top: 5px; }
 .results label { transition: background-color .18s ease; }
@@ -229,4 +219,46 @@ img.ingredient-art {
 }
 @media (prefers-reduced-motion: no-preference) {
   .just-added { animation: selected-in .22s ease-out; }
+}
+
+#selected button > span:first-child { min-inline-size: 0; overflow-wrap: anywhere; text-align: start; }
+.remove-mark { flex: none; }
+.setup { display: flex; flex-direction: column; }
+.selection-pane { display: contents; }
+.desktop-selection-title, #desktop-empty { display: none; }
+#chosen { order: 1; }
+#results { order: 2; }
+#custom { order: 3; }
+.footer { order: 4; }
+
+@media (min-width: 800px) {
+  main:has(.setup:not([hidden])) { max-width: 1070px; }
+  .setup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, .51fr);
+    grid-template-areas: "title selection" "intro selection" "search selection" "results selection" "custom selection";
+    column-gap: 32px;
+    align-items: start;
+  }
+  .setup h1 { grid-area: title; }
+  .setup > p { grid-area: intro; }
+  .search { grid-area: search; }
+  #results { grid-area: results; margin-top: 12px; }
+  #custom { grid-area: custom; }
+  .selection-pane {
+    display: flex;
+    flex-direction: column;
+    grid-area: selection;
+    position: sticky;
+    top: 24px;
+    margin-top: 23px;
+    padding: 22px;
+    border: 1px solid #e3bb8240;
+    border-radius: 22px;
+    background: #211b16ee;
+  }
+  .desktop-selection-title { display: block; margin: 0 0 8px; font-size: 1.06rem; }
+  #desktop-empty:not([hidden]) { display: block; color: #c9b9a7; font-size: .88rem; }
+  #selected { max-height: min(48dvh, 420px); }
+  .footer { position: static; padding: 16px 0 0; background: none; text-align: start; }
 }

@@ -38,9 +38,10 @@
 
   function updateSelection(added) {
     const tray = byId("selected");
-    const currentScroll = tray.scrollLeft;
+    const currentScroll = tray.scrollTop;
     const currentItems = items();
     byId("chosen").classList.toggle("has-selection", currentItems.length > 0);
+    byId("desktop-empty").hidden = currentItems.length > 0;
     byId("selection-status").textContent = `${currentItems.length} ingredients selected`;
     byId("show").disabled = !hasItems();
     byId("edit").hidden = !hasItems();
@@ -50,7 +51,7 @@
       const remove = el("span", "×");
       remove.className = "remove-mark";
       remove.setAttribute("aria-hidden", "true");
-      button.append(ingredientArt(item), el("span", item.en), remove);
+      button.append(el("span", item.en), remove);
       if ((item.id || item.en) === added) li.classList.add("just-added");
       button.type = "button";
       button.setAttribute("aria-label", "Remove " + item.en);
@@ -65,18 +66,18 @@
       li.append(button);
       return li;
     }));
-    tray.scrollLeft = currentScroll;
+    tray.scrollTop = currentScroll;
     const chip = tray.querySelector(".just-added");
     if (chip) {
-      const overflow = chip.getBoundingClientRect().right - tray.getBoundingClientRect().right + 5;
-      if (overflow > 0) tray.scrollLeft += overflow;
+      const overflow = chip.getBoundingClientRect().bottom - tray.getBoundingClientRect().bottom + 5;
+      if (overflow > 0) tray.scrollTop += overflow;
     }
   }
   function ingredientArt(item) {
     const image = el(item.image ? "img" : "span");
     image.className = "ingredient-art";
     if (item.image) {
-      image.src = item.image;
+      image.src = item.image + "?v=alpha-10";
       image.alt = "";
     } else {
       image.setAttribute("aria-hidden", "true");
