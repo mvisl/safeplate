@@ -129,24 +129,27 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   -webkit-backdrop-filter: blur(13px);
   mask-image: linear-gradient(180deg, transparent 0%, #000 78%);
 }
-#custom { margin-top: 16px; }
+#custom { margin-top: 12px; }
 #custom .custom-toggle {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 0 10px;
-  border: 0;
-  background: transparent;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid #e3bb8240;
+  border-radius: 14px;
+  background: #29221d;
   color: var(--paper);
   font-size: .96rem;
+  text-align: start;
 }
 .custom-toggle span {
   display: inline-grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid #e3bb8250;
-  border-radius: 50%;
+  flex: 0 0 20px;
+  height: 20px;
+  font-size: 1.25rem;
   line-height: 1;
   transition: transform .22s ease;
 }
