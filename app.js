@@ -465,12 +465,24 @@
     renderCard();
   };
   const customToggle = byId("custom").querySelector(".custom-toggle");
-  customToggle.onclick = () => {
-    const expanded = customToggle.getAttribute("aria-expanded") === "true";
-    customToggle.setAttribute("aria-expanded", String(!expanded));
-    byId("custom-body").inert = expanded;
-    if (!expanded) byId("custom-name").focus({preventScroll:true});
-  };
+  const customInput = byId("custom-name");
+  function toggleCustom(open, restoreFocus = true) {
+    customToggle.setAttribute("aria-expanded", String(open));
+    customToggle.hidden = open;
+    byId("custom-body").hidden = !open;
+    if (open) customInput.focus({preventScroll: true});
+    else if (restoreFocus) customToggle.focus({preventScroll: true});
+  }
+  function cancelCustom() {
+    customInput.value = "";
+    customInput.setCustomValidity("");
+    toggleCustom(false);
+  }
+  customToggle.onclick = () => toggleCustom(true);
+  byId("cancel-custom").onclick = cancelCustom;
+  customInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") cancelCustom();
+  });
   byId("custom-form").onsubmit = (event) => {
     event.preventDefault();
     const input = byId("custom-name"), name = input.value.trim();
@@ -482,6 +494,7 @@
     }
     state.custom.push(name);
     input.value = "";
+    toggleCustom(false);
     persist();
     updateSelection(name);
   };

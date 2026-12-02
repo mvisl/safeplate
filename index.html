@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15110e">
 <title>SafePlate · Allergy card</title>
-<link rel="stylesheet" href="style.css?v=catalogue-rows-48">
+<link rel="stylesheet" href="style.css?v=inline-ingredient-49">
 <script defer src="vendor/qrcode.js"></script>
 <script defer src="catalog.js?v=art-2"></script>
-<script defer src="app.js?v=catalogue-rows-48"></script>
+<script defer src="app.js?v=inline-ingredient-49"></script>
 </head>
 <body>
 <main>
@@ -27,8 +27,8 @@
 <ul id="results" class="results">
 <li id="custom">
 <button type="button" class="custom-toggle" aria-controls="custom-body" aria-expanded="false"><span aria-hidden="true">+</span> Add ingredient</button>
-<div id="custom-body" inert>
-<form id="custom-form" class="custom-form" autocomplete="off"><input id="custom-name" name="safeplate-ingredient" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="80" required placeholder="Ingredient name" aria-label="Ingredient name"><button type="submit">Add</button></form>
+<div id="custom-body" hidden>
+<form id="custom-form" class="custom-form" autocomplete="off"><button id="cancel-custom" type="button" aria-label="Cancel adding ingredient">×</button><input id="custom-name" name="safeplate-ingredient" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="80" required placeholder="Ingredient name" aria-label="Ingredient name"><button type="submit">Add</button></form>
 </div>
 </li>
 </ul>
