@@ -488,7 +488,21 @@ html, body {
 }
 
 header { position: relative; }
-header:has(#ingredient-search:not([hidden])) > :not(#ingredient-search) { visibility: hidden; }
+header:has(#ingredient-search:not([hidden])) > #toggle-search { visibility: hidden; }
+.edit-ingredients:disabled { opacity: .47; cursor: default; }
+header > :is(#edit, span) {
+  transition: transform .25s cubic-bezier(.45,0,.85,.45), opacity .21s ease, visibility 0s;
+}
+header:has(#ingredient-search:not([hidden])) > :is(#edit, span) {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-240px);
+  transition-delay: 0s, 0s, .25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  header > :is(#edit, span) { transition: none; }
+}
 #ingredient-search {
   position: absolute;
   inset-inline-end: 0;
@@ -523,4 +537,11 @@ header:has(#ingredient-search:not([hidden])) > :not(#ingredient-search) { visibi
 .setup.is-filtering > :is(h1, p, .selection-pane) { display: none; }
 @media (min-width: 800px) {
   .setup.is-filtering { grid-template-areas: "results results"; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .setup.is-filtering > #results { animation: enter-search-results .21s cubic-bezier(.2,.7,.3,1); }
+  @keyframes enter-search-results {
+    from { opacity: .35; translate: 20px 0; }
+  }
 }

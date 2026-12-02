@@ -381,7 +381,8 @@
     const shortcut = byId("edit");
     const editing = !byId("setup").hidden;
     const label = editing ? "My card" : "Edit ingredients";
-    shortcut.hidden = !hasItems();
+    shortcut.hidden = false;
+    shortcut.disabled = editing && !hasItems();
     byId("toggle-search").hidden = !editing;
     if (!editing && !searchPanel.hidden) toggleSearch(false, false);
     shortcut.dataset.action = editing ? "qr" : "edit";
