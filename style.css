@@ -445,3 +445,15 @@ html, body {
     linear-gradient(currentColor,currentColor) 84% 52% / 3px 3px;
   background-repeat: no-repeat;
 }
+
+@media (max-width: 799px) {
+  .setup > p { margin-bottom: 18px; }
+  .setup #results { margin-top: 16px; }
+  .setup #chosen.has-selection { margin-block-start: 12px; }
+  .setup #chosen.has-selection #selected {
+    padding-block: 4px;
+    padding-inline: 0;
+  }
+  .setup:has(#chosen.has-selection) #results { margin-top: 12px; }
+  #selected button:focus-visible { outline-offset: -3px; }
+}
