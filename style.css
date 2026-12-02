@@ -132,22 +132,24 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
 #custom .custom-toggle {
   display: flex;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  gap: 9px;
   width: 100%;
   min-height: 62px;
   padding: 7px 14px;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: #f5e2c9;
   color: var(--ink);
-  text-align: start;
+  font-weight: 500;
 }
 .custom-toggle span {
   display: inline-grid;
   place-items: center;
-  flex: 0 0 48px;
-  height: 20px;
-  font-size: 1.25rem;
+  flex: 0 0 22px;
+  height: 22px;
+  color: #9a471e;
+  font-size: 1.4rem;
   line-height: 1;
   transition: transform .22s ease;
 }
