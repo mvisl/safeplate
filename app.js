@@ -162,8 +162,12 @@
     };
     for (const chip of tray.children) {
       const previous = previousChips.get(chip.dataset.item);
-      if (previous) move(chip, previous);
-      else chip.animate([{ opacity: 0, transform: "translateY(6px)" }, {}], timing);
+      const acceptedSuggestion = chip.classList.contains("just-added") &&
+        previousChips.get(chip.dataset.item.replace(/^catalog:/, "suggestion:"));
+      if (previous || acceptedSuggestion) move(chip, previous || acceptedSuggestion);
+      if (acceptedSuggestion) {
+        chip.animate([{ opacity: .4 }, { opacity: 1 }], timing);
+      } else if (!previous) chip.animate([{ opacity: 0, transform: "translateY(6px)" }, {}], timing);
     }
     movingBlocks.forEach((block, index) => move(block, previousBlocks[index]));
   }
