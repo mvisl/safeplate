@@ -1,0 +1,180 @@
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const key = "safeplate.profile.v1";
+  const known = new Map(catalog.map((item) => [item.id, item]));
+  const illustrated = new Set(["peanuts", "sesame", "wheat", "milk", "soy", "almond"]);
+  const copy = {
+    en: { heading: "I have a food allergy", note: "Original wording · untranslated",
+      request: "Could you ask the kitchen to check these ingredients in this dish, including in flour or coatings, and check whether frying oil, cookware or utensils are shared?" },
+    it: { heading: "Ho un’allergia alimentare", note: "Nome originale · non tradotto",
+      request: "Può chiedere in cucina di verificare se questi ingredienti sono presenti nel piatto, anche nella farina o nella panatura, e se si usano olio di frittura, pentole o utensili in comune?" }
+  };
+
+  let state = { ids: [], custom: [], language: "it" };
+  let storageAvailable = true;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved && Array.isArray(saved.ids) && Array.isArray(saved.custom)) {
+      state = {
+        ids: [...new Set(saved.ids.filter((id) => known.has(id)))],
+        custom: [...new Set(saved.custom.filter((item) => typeof item === "string" && item.length > 0 && item.length <= 80))],
+        language: saved.language === "en" ? "en" : "it"
+      };
+    }
+  } catch { storageAvailable = false; }
+
+  const persist = () => {
+    try { localStorage.setItem(key, JSON.stringify(state)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+  };
+  const el = (tag, value) => {
+    const node = document.createElement(tag);
+    if (value !== undefined) node.textContent = value;
+    return node;
+  };
+  const hasItems = () => state.ids.length + state.custom.length > 0;
+  const items = () => [...catalog.filter((item) => state.ids.includes(item.id)),
+    ...state.custom.map((name) => ({ en: name, it: name, custom: true }))];
+  const fold = (s) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+  function updateSelection() {
+    byId("chosen").hidden = !hasItems();
+    byId("show").disabled = !hasItems();
+    byId("edit").hidden = !hasItems();
+    byId("selected").replaceChildren(...items().map((item) => {
+      const li = el("li");
+      const button = el("button", item.en + " ×");
+      button.type = "button";
+      button.setAttribute("aria-label", "Remove " + item.en);
+      button.onclick = () => {
+        if (item.custom) state.custom = state.custom.filter((name) => name !== item.en);
+        else state.ids = state.ids.filter((id) => id !== item.id);
+        persist();
+        renderResults();
+        updateSelection();
+        (byId("selected").querySelector("button") || byId("search")).focus();
+      };
+      li.append(button);
+      return li;
+    }));
+  }
+  function renderResults() {
+    const query = fold(byId("search").value.trim());
+    const list = catalog.filter((item) => query
+      ? [item.en, item.it, known.get(item.category)?.en, known.get(item.category)?.it].some((value) => value && fold(value).includes(query))
+      : !item.category);
+    byId("results").replaceChildren(...list.map((item) => {
+      const li = el("li"), label = el("label"), text = el("span", item.en), check = el("input");
+      const icon = el(illustrated.has(item.id) ? "img" : "span");
+      if (icon.tagName === "IMG") { icon.src = "assets/" + item.id + ".png"; icon.alt = ""; }
+      else icon.className = "illustration-space";
+      if (item.category) text.append(el("small", known.get(item.category)?.en));
+      check.type = "checkbox";
+      check.checked = state.ids.includes(item.id);
+      check.onchange = () => {
+        state.ids = check.checked ? [...state.ids, item.id] : state.ids.filter((id) => id !== item.id);
+        persist();
+        updateSelection();
+      };
+      label.append(icon, text, check);
+      li.append(label);
+      return li;
+    }));
+    if (!list.length) {
+      const message = el("li", "No matching ingredients.");
+      message.style.padding = "12px";
+      byId("results").append(message);
+    }
+  }
+  function drawQR(payload) {
+    const canvas = byId("qr");
+    const error = byId("qr-error");
+    try {
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+      const code = qrcode(0, "M");
+      code.addData(payload, "Byte");
+      code.make();
+      const count = code.getModuleCount(), cell = 9;
+      canvas.width = canvas.height = (count + 8) * cell;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fae9d2";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#21160f";
+      for (let y = 0; y < count; y++) {
+        for (let x = 0; x < count; x++) {
+          if (code.isDark(y, x)) ctx.fillRect((x + 4) * cell, (y + 4) * cell, cell, cell);
+        }
+      }
+      canvas.hidden = false;
+      error.hidden = true;
+    } catch { canvas.hidden = true; error.hidden = false; }
+  }
+  function renderCard() {
+    const language = state.language, strings = copy[language];
+    byId("back").lang = language;
+    byId("language").value = language;
+    byId("heading").textContent = strings.heading;
+    byId("request").textContent = strings.request;
+    const rows = items();
+    byId("ingredients").replaceChildren(...rows.map((item) => {
+      const row = el("li", item[language]);
+      if (item.custom) row.append(el("small", strings.note));
+      return row;
+    }));
+    drawQR([strings.heading, ...rows.map((item) => item[language] + (item.custom ? " — " + strings.note : "")), strings.request].join("\n"));
+  }
+  function face(back) {
+    byId("front").hidden = back;
+    byId("back").hidden = !back;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      (back ? byId("back") : byId("front")).animate(
+        [{transform:"rotateY(-68deg)",opacity:.75},{transform:"rotateY(0)",opacity:1}],
+        {duration:300,easing:"ease-out"}
+      );
+    }
+  }
+  function openCard() {
+    if (!hasItems()) return;
+    renderCard();
+    face(false);
+    byId("setup").hidden = true;
+    byId("present").hidden = false;
+    byId("edit").hidden = false;
+    byId("saved-message").textContent = storageAvailable ? "Profile saved in this browser." : "This browser could not save the profile.";
+    window.scrollTo(0, 0);
+  }
+  byId("edit").onclick = () => {
+    byId("present").hidden = true;
+    byId("setup").hidden = false;
+    updateSelection();
+    renderResults();
+    window.scrollTo(0, 0);
+    byId("search").focus({preventScroll:true});
+  };
+  byId("search").oninput = renderResults;
+  byId("show").onclick = () => { openCard(); byId("front").focus(); };
+  byId("front").onclick = () => { face(true); byId("language").focus(); };
+  byId("flip-back").onclick = () => { face(false); byId("front").focus(); };
+  byId("language").onchange = (event) => {
+    state.language = event.target.value;
+    persist();
+    renderCard();
+  };
+  byId("custom").onsubmit = (event) => {
+    event.preventDefault();
+    const input = byId("custom-name"), name = input.value.trim();
+    if (!name || name.length > 80) return;
+    if (items().some((item) => fold(item.en) === fold(name) || fold(item.it) === fold(name))) {
+      input.setCustomValidity("This ingredient is already selected.");
+      input.reportValidity();
+      return;
+    }
+    state.custom.push(name);
+    input.value = "";
+    persist();
+    updateSelection();
+  };
+  byId("custom-name").oninput = (event) => event.target.setCustomValidity("");
+  if (hasItems()) openCard();
+  else { byId("setup").hidden = false; renderResults(); updateSelection(); }
+})();

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15110e">
+<title>SafePlate · Allergy card</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/qrcode.js"></script>
+<script defer src="catalog.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header><button id="edit" class="menu" aria-label="Edit ingredients" hidden><span></span><span></span><span></span></button><span>SafePlate</span></header>
+<section id="setup" class="setup" hidden>
+<h1>Food allergies</h1>
+<p>Choose the ingredients to show on your card.</p>
+<label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search ingredients" aria-label="Search ingredients"></label>
+<section id="chosen" hidden><h2>Selected</h2><ul id="selected"></ul></section>
+<ul id="results" class="results"></ul>
+<form id="custom"><label for="custom-name">Add your own ingredient</label><div><input id="custom-name" maxlength="80" required placeholder="Ingredient name"><button type="submit">Add</button></div></form>
+<div class="footer"><button class="primary" id="show" type="button">Show my card <span aria-hidden="true">›</span></button></div>
+</section>
+<section id="present" class="present" hidden>
+<div id="card" class="card">
+<button id="front" class="face front" type="button" aria-label="Show allergy text">
+<canvas id="qr" aria-hidden="true"></canvas><span id="qr-error" hidden>QR unavailable for this list</span><span>↻ &nbsp; Show allergy text</span>
+</button>
+<div id="back" class="face back" hidden>
+<div class="card-top"><strong id="heading"></strong><label class="language"><span class="sr-only">Card language</span><select id="language"><option value="it">Italiano</option><option value="en">English</option></select></label></div>
+<ul id="ingredients"></ul><p id="request"></p>
+<button class="return" id="flip-back" type="button">↻ &nbsp; QR code</button>
+</div>
+</div>
+<p id="saved-message" role="status"></p>
+</section>
+</main>
+</body>
+</html>
