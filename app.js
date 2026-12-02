@@ -31,8 +31,16 @@
     }
   } catch { storageAvailable = false; }
 
+  const itemKey = (item) => item.custom ? `custom:${item.en}` : `catalog:${item.id}`;
+  let selectionOrder = [];
+  try {
+    const savedOrder = JSON.parse(localStorage.getItem(key))?.selectionOrder;
+    if (Array.isArray(savedOrder)) selectionOrder = savedOrder;
+  } catch { /* Older profiles can still use the order of their saved arrays. */ }
+
   const persist = () => {
-    try { localStorage.setItem(key, JSON.stringify(state)); storageAvailable = true; }
+    selectionOrder = items().map(itemKey);
+    try { localStorage.setItem(key, JSON.stringify({ ...state, selectionOrder })); storageAvailable = true; }
     catch { storageAvailable = false; }
   };
   const el = (tag, value) => {
@@ -41,8 +49,19 @@
     return node;
   };
   const hasItems = () => state.ids.length + state.custom.length > 0;
-  const items = () => [...catalog.filter((item) => state.ids.includes(item.id)),
-    ...state.custom.map((name) => ({ en: name, it: name, custom: true }))];
+  function items() {
+    const entries = new Map([
+      ...state.ids.map((id) => known.get(id)),
+      ...state.custom.map((name) => ({ en: name, it: name, custom: true }))
+    ].map((item) => [itemKey(item), item]));
+    const ordered = [];
+    for (const id of selectionOrder) {
+      if (!entries.has(id)) continue;
+      ordered.push(entries.get(id));
+      entries.delete(id);
+    }
+    return [...ordered, ...entries.values()];
+  }
   const fold = (s) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
   function suggestionChip() {
@@ -54,6 +73,7 @@
     const name = known.get(id).en;
     const li = el("li");
     li.className = "suggestion-chip";
+    li.dataset.item = `suggestion:${id}`;
     li.title = reason;
     const add = el("button", name);
     add.type = "button";
@@ -81,6 +101,17 @@
 
   function updateSelection(added) {
     const tray = byId("selected");
+    const animateLayout = !byId("setup").hidden && motionAllowed();
+    const movingBlocks = [byId("results"), byId("custom")];
+    const previousChips = new Map();
+    const previousBlocks = movingBlocks.map((block) => {
+      const rect = block.getBoundingClientRect();
+      block.getAnimations().forEach((animation) => animation.cancel());
+      return rect;
+    });
+    if (animateLayout) {
+      for (const chip of tray.children) previousChips.set(chip.dataset.item, chip.getBoundingClientRect());
+    }
     const currentScroll = tray.scrollTop;
     const currentItems = items();
     byId("chosen").classList.toggle("has-selection", currentItems.length > 0);
@@ -90,6 +121,7 @@
     updateShortcut();
     tray.replaceChildren(...currentItems.map((item) => {
       const li = el("li");
+      li.dataset.item = itemKey(item);
       const button = el("button");
       const remove = el("span", "×");
       remove.className = "remove-mark";
@@ -117,6 +149,23 @@
       const overflow = chip.getBoundingClientRect().bottom - tray.getBoundingClientRect().bottom + 5;
       if (overflow > 0) tray.scrollTop += overflow;
     }
+    if (!animateLayout) return;
+
+    const timing = { duration: 280, easing: "cubic-bezier(.22,.75,.28,1)" };
+    const move = (node, previous) => {
+      const current = node.getBoundingClientRect();
+      const x = previous.left - current.left;
+      const y = previous.top - current.top;
+      if (Math.abs(x) + Math.abs(y) > 0.5) {
+        node.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], timing);
+      }
+    };
+    for (const chip of tray.children) {
+      const previous = previousChips.get(chip.dataset.item);
+      if (previous) move(chip, previous);
+      else chip.animate([{ opacity: 0, transform: "translateY(6px)" }, {}], timing);
+    }
+    movingBlocks.forEach((block, index) => move(block, previousBlocks[index]));
   }
   function ingredientArt(item) {
     const image = el(item.image ? "img" : "span");
@@ -200,6 +249,7 @@
     textFace.hidden = textFace.inert = !back;
     frontFace.setAttribute("aria-hidden", String(back));
     textFace.setAttribute("aria-hidden", String(!back));
+    byId("flip-back").setAttribute("aria-label", back ? "Show QR code" : "Flip to allergy text");
   }
 
   const card = byId("card");
@@ -334,6 +384,7 @@
   });
   byId("show").onclick = () => { openCard(); byId("front").focus({preventScroll:true}); };
   byId("front").onclick = () => turn(true);
+  byId("flip-back").onclick = () => turn(!byId("front").hidden);
   byId("back").addEventListener("click", (event) => {
     if (event.target.closest(".language") || window.getSelection()?.toString()) return;
     turn(false);

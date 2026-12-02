@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15110e">
 <title>SafePlate · Allergy card</title>
-<link rel="stylesheet" href="style.css?v=ingredient-action-33">
+<link rel="stylesheet" href="style.css?v=selection-motion-34">
 <script defer src="vendor/qrcode.js"></script>
 <script defer src="catalog.js?v=art-2"></script>
-<script defer src="app.js?v=search-31"></script>
+<script defer src="app.js?v=selection-motion-34"></script>
 </head>
 <body>
 <main>
@@ -16,12 +16,12 @@
 <section id="setup" class="setup" hidden>
 <h1 id="setup-title" tabindex="-1">Food allergies</h1>
 <p>Choose the ingredients to show on your card.</p>
-<div class="search"><span class="search-icon" aria-hidden="true"></span><div id="search" class="search-field" role="searchbox" contenteditable="plaintext-only" aria-label="Search ingredients" aria-placeholder="Search ingredients" aria-multiline="false" inputmode="search" autocapitalize="none" spellcheck="false" data-empty="true"></div></div>
+<div class="search"><span class="search-icon" aria-hidden="true"></span><div id="search" class="search-field" role="searchbox" contenteditable="plaintext-only" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore aria-label="Search ingredients" aria-placeholder="Search ingredients" aria-multiline="false" inputmode="search" autocapitalize="none" spellcheck="false" data-empty="true"></div></div>
 <ul id="results" class="results"></ul>
 <div id="custom">
 <button type="button" class="custom-toggle" aria-controls="custom-body" aria-expanded="false"><span aria-hidden="true">+</span> Add your own ingredient</button>
 <div id="custom-body" inert>
-<form id="custom-form" class="custom-form" autocomplete="off"><input id="custom-name" autocomplete="off" maxlength="80" required placeholder="Ingredient name" aria-label="Ingredient name"><button type="submit">Add</button></form>
+<form id="custom-form" class="custom-form" autocomplete="off"><input id="custom-name" name="safeplate-ingredient" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore maxlength="80" required placeholder="Ingredient name" aria-label="Ingredient name"><button type="submit">Add</button></form>
 </div>
 </div>
 <aside class="selection-pane" aria-label="Your allergy card">
@@ -39,8 +39,8 @@
 <div id="back" class="face back" hidden>
 <div class="card-top"><strong id="heading" tabindex="-1"></strong><label class="language"><span id="flag" class="flag" aria-hidden="true"></span><select id="language" aria-label="Card language"><option value="it">Italiano</option><option value="en">English</option></select></label></div>
 <ul id="ingredients"></ul><p id="request"></p>
-<button class="fold" id="flip-back" type="button" aria-label="Show QR code"></button>
 </div>
+<button class="fold" id="flip-back" type="button" aria-label="Show allergy text"></button>
 </div>
 <p id="saved-message" role="status"></p>
 </section>
