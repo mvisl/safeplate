@@ -434,16 +434,10 @@ html, body {
 .edit-ingredients:not([data-action="qr"]) .qr-glyph,
 .edit-ingredients[data-action="qr"] .check-line { display: none; }
 .qr-glyph {
-  width: 17px;
-  height: 17px;
-  background:
-    linear-gradient(currentColor,currentColor) 0 0 / 6px 6px,
-    linear-gradient(currentColor,currentColor) 100% 0 / 6px 6px,
-    linear-gradient(currentColor,currentColor) 0 100% / 6px 6px,
-    linear-gradient(currentColor,currentColor) 100% 100% / 3px 3px,
-    linear-gradient(currentColor,currentColor) 64% 72% / 3px 3px,
-    linear-gradient(currentColor,currentColor) 84% 52% / 3px 3px;
-  background-repeat: no-repeat;
+  width: 21px;
+  height: 21px;
+  background-color: currentColor;
+  mask: url("assets/qr-icon.svg") center / contain no-repeat;
 }
 
 @media (max-width: 799px) {
