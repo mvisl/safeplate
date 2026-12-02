@@ -445,6 +445,8 @@ html, body {
   .setup #results { margin-top: 16px; }
   .setup #chosen.has-selection { margin-block-start: 12px; }
   .setup #chosen.has-selection #selected {
+    max-height: none;
+    overflow: visible;
     padding-block: 4px;
     padding-inline: 0;
   }

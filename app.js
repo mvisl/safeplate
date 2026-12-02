@@ -113,7 +113,7 @@
     if (suggestion) tray.append(suggestion);
     tray.scrollTop = currentScroll;
     const chip = tray.querySelector(".just-added");
-    if (chip) {
+    if (chip && tray.scrollHeight > tray.clientHeight) {
       const overflow = chip.getBoundingClientRect().bottom - tray.getBoundingClientRect().bottom + 5;
       if (overflow > 0) tray.scrollTop += overflow;
     }
