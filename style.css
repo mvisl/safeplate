@@ -429,14 +429,29 @@ html, body {
   }
 }
 
-.edit-ingredients:not([data-action="qr"]) .qr-glyph,
+header:has(#toggle-search:not([hidden])) > span { order: -1; }
+.edit-ingredients:not([data-action="qr"]) .card-shortcut-label,
 .edit-ingredients[data-action="qr"] .check-line { display: none; }
-.qr-glyph {
-  width: 21px;
-  height: 21px;
-  background-color: currentColor;
-  mask: url("assets/qr-icon.svg?v=2") center / contain no-repeat;
+.edit-ingredients[data-action="qr"] {
+  margin-inline-start: auto;
+  width: auto;
+  padding-inline: 14px;
+  border-radius: 999px;
+  font-size: .85rem;
 }
+#toggle-search {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  padding: 0;
+  border: 1px solid #e3bb8240;
+  border-radius: 50%;
+  background: #211b16;
+  color: inherit;
+}
+#toggle-search[aria-expanded="true"] { border-color: #db9b70; }
+header:has(.edit-ingredients[hidden]) #toggle-search { margin-inline-start: auto; }
 
 @media (max-width: 799px) {
   .setup > p { margin-bottom: 18px; }

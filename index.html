@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15110e">
 <title>SafePlate · Allergy card</title>
-<link rel="stylesheet" href="style.css?v=ingredient-row-40">
+<link rel="stylesheet" href="style.css?v=header-search-41">
 <script defer src="vendor/qrcode.js"></script>
 <script defer src="catalog.js?v=art-2"></script>
-<script defer src="app.js?v=ingredient-row-37"></script>
+<script defer src="app.js?v=header-search-41"></script>
 </head>
 <body>
 <main>
-<header><button id="edit" class="edit-ingredients" aria-label="Edit ingredients" title="Edit ingredients" hidden><span class="check-line" aria-hidden="true"></span><span class="check-line" aria-hidden="true"></span><span class="qr-glyph" aria-hidden="true"></span></button><span>SafePlate</span></header>
+<header><button id="edit" class="edit-ingredients" aria-label="Edit ingredients" title="Edit ingredients" hidden><span class="check-line" aria-hidden="true"></span><span class="check-line" aria-hidden="true"></span><span class="card-shortcut-label">My card</span></button><span>SafePlate</span><button id="toggle-search" type="button" aria-label="Search ingredients" aria-expanded="false" aria-controls="ingredient-search"><span class="search-icon" aria-hidden="true"></span></button></header>
 <section id="setup" class="setup" hidden>
 <h1 id="setup-title" tabindex="-1">Food allergies</h1>
 <p>Choose the ingredients to show on your card.</p>
-<div class="search"><span class="search-icon" aria-hidden="true"></span><div id="search" class="search-field" role="searchbox" contenteditable="plaintext-only" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore aria-label="Search ingredients" aria-placeholder="Search ingredients" aria-multiline="false" inputmode="search" autocapitalize="none" spellcheck="false" data-empty="true"></div><button id="clear-search" type="button" aria-label="Clear search" hidden>×</button></div>
+<div id="ingredient-search" class="search" hidden><span class="search-icon" aria-hidden="true"></span><div id="search" class="search-field" role="searchbox" contenteditable="plaintext-only" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore aria-label="Search ingredients" aria-placeholder="Search ingredients" aria-multiline="false" inputmode="search" autocapitalize="none" spellcheck="false" data-empty="true"></div><button id="clear-search" type="button" aria-label="Clear search" hidden>×</button></div>
 <ul id="results" class="results">
 <li id="custom">
 <button type="button" class="custom-toggle" aria-controls="custom-body" aria-expanded="false"><span aria-hidden="true">+</span> Add ingredient</button>
