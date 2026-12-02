@@ -317,25 +317,29 @@
   }
   card.addEventListener("pointerdown", (event) => {
     if (turning || drag || !event.isPrimary || event.button !== 0 || event.target.closest(".language")) return;
+    const corner = event.target.closest(".fold");
     const bounds = card.getBoundingClientRect();
     if (event.clientX < bounds.left + bounds.width * .52) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      width: bounds.width, progress: 0, active: false };
+      width: bounds.width, corner, progress: 0, active: false };
+    if (corner) corner.setPointerCapture(event.pointerId);
     if (event.pointerType === "mouse" && !event.target.closest("button")) event.preventDefault();
   });
 
   window.addEventListener("pointermove", (event) => {
     if (drag?.id !== event.pointerId) return;
     const horizontal = drag.x - event.clientX;
-    const vertical = Math.abs(drag.y - event.clientY);
+    const upward = drag.y - event.clientY;
+    const vertical = Math.abs(upward);
     if (!drag.active) {
-      if (vertical > 12 && vertical > Math.abs(horizontal)) { drag = null; return; }
-      if (horizontal < 9 || horizontal <= vertical) return;
+      if (!drag.corner && vertical > 12 && vertical > Math.abs(horizontal)) { drag = null; return; }
+      if (horizontal < 7 || (!drag.corner && horizontal <= vertical)) return;
       drag.active = true;
-      card.setPointerCapture(event.pointerId);
+      if (!drag.corner && event.pointerType === "mouse") card.setPointerCapture(event.pointerId);
       card.classList.add("is-dragging");
     }
-    drag.progress = Math.max(0, Math.min(1, horizontal / (drag.width * .53)));
+    const pull = drag.corner && horizontal > 0 ? horizontal + Math.max(0, upward) * .4 : horizontal;
+    drag.progress = Math.max(0, Math.min(1, pull / (drag.width * .53)));
     if (motionAllowed()) {
       card.style.transform = rotate(-80 * drag.progress).transform;
       card.style.setProperty("--drag-fold", `${56 + drag.progress * 47}px`);

@@ -263,7 +263,8 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   .face { animation: curl-cue 5s ease-in-out infinite; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .face:hover { animation: curl-hover .74s ease-in-out infinite alternate; }
+  .card:not(.is-dragging) > .face:hover,
+  .card:not(.is-dragging):has(.fold:hover) > .face { animation: curl-hover .74s ease-in-out infinite alternate; }
 }
 #heading:focus { outline: none; }
 .language {
