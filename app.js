@@ -120,6 +120,7 @@
     const language = state.language, strings = copy[language];
     byId("back").lang = language;
     byId("language").value = language;
+    byId("flag").dataset.language = language;
     byId("heading").textContent = strings.heading;
     byId("request").textContent = strings.request;
     const rows = items();
@@ -135,11 +136,34 @@
   function face(back) {
     byId("front").hidden = back;
     byId("back").hidden = !back;
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      (back ? byId("back") : byId("front")).animate(
-        [{transform:"rotateY(-68deg)",opacity:.75},{transform:"rotateY(0)",opacity:1}],
-        {duration:300,easing:"ease-out"}
-      );
+  }
+
+  let turning = false;
+  async function turn(toText) {
+    if (turning) return;
+    turning = true;
+    const card = byId("card");
+    const rotate = (angle) => ({ transform: `perspective(950px) rotateY(${angle}deg)` });
+    const direction = toText ? 1 : -1;
+    const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try {
+      if (motion) {
+        await card.animate([rotate(0), rotate(direction * 90)], {
+          duration: 300, easing: "ease-in", fill: "forwards"
+        }).finished;
+      }
+      face(toText);
+      if (motion) {
+        const opening = card.animate([rotate(-direction * 90), rotate(0)], {
+          duration: 360, easing: "ease-out"
+        });
+        card.getAnimations().filter((animation) => animation !== opening)
+          .forEach((animation) => animation.cancel());
+        await opening.finished;
+      }
+      byId(toText ? "heading" : "front").focus({preventScroll:true});
+    } finally {
+      turning = false;
     }
   }
   function openCard() {
@@ -162,11 +186,10 @@
   };
   byId("search").oninput = renderResults;
   byId("show").onclick = () => { openCard(); byId("front").focus(); };
-  byId("front").onclick = () => { face(true); byId("language").focus(); };
+  byId("front").onclick = () => turn(true);
   byId("back").addEventListener("click", (event) => {
     if (event.target.closest(".language") || window.getSelection()?.toString()) return;
-    face(false);
-    byId("front").focus({preventScroll:true});
+    turn(false);
   });
   byId("language").onchange = (event) => {
     state.language = event.target.value;

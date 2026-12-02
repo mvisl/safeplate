@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15110e">
 <title>SafePlate · Allergy card</title>
-<link rel="stylesheet" href="style.css?v=art-4">
+<link rel="stylesheet" href="style.css?v=card-5">
 <script defer src="vendor/qrcode.js"></script>
 <script defer src="catalog.js?v=art-2"></script>
-<script defer src="app.js?v=art-4"></script>
+<script defer src="app.js?v=card-5"></script>
 </head>
 <body>
 <main>
@@ -25,10 +25,10 @@
 <section id="present" class="present" hidden>
 <div id="card" class="card">
 <button id="front" class="face front" type="button" aria-label="Show allergy text">
-<canvas id="qr" aria-hidden="true"></canvas><span id="qr-error" hidden>QR unavailable for this list</span><span>↻ &nbsp; Show allergy text</span>
+<canvas id="qr" aria-hidden="true"></canvas><span id="qr-error" hidden>QR unavailable for this list</span>
 </button>
 <div id="back" class="face back" hidden>
-<div class="card-top"><strong id="heading"></strong><label class="language"><span class="sr-only">Card language</span><select id="language"><option value="it">Italiano</option><option value="en">English</option></select></label></div>
+<div class="card-top"><strong id="heading" tabindex="-1"></strong><label class="language"><span id="flag" class="flag" aria-hidden="true"></span><select id="language" aria-label="Card language"><option value="it">Italiano</option><option value="en">English</option></select></label></div>
 <ul id="ingredients"></ul><p id="request"></p>
 <button class="fold" id="flip-back" type="button" aria-label="Show QR code"></button>
 </div>
