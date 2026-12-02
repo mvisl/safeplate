@@ -458,16 +458,16 @@ html, body {
 #toggle-search[aria-expanded="true"] { border-color: #db9b70; }
 
 @media (max-width: 799px) {
-  .setup > p { margin-bottom: 18px; }
+  .setup > p { margin-bottom: 4px; }
+  .setup:has(#chosen.has-selection) > p { margin-bottom: 0; }
   .setup #results { margin-top: 16px; }
-  .setup #chosen.has-selection { margin-block-start: 12px; }
+  .setup #chosen.has-selection { margin-block-start: 16px; }
   .setup #chosen.has-selection #selected {
     max-height: none;
     overflow: visible;
     padding-block: 4px;
     padding-inline: 0;
   }
-  .setup:has(#chosen.has-selection) #results { margin-top: 12px; }
   #selected button:focus-visible { outline-offset: -3px; }
 }
 
