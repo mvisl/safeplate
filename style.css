@@ -145,7 +145,7 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
 .custom-toggle span {
   display: inline-grid;
   place-items: center;
-  flex: 0 0 44px;
+  flex: 0 0 48px;
   height: 20px;
   font-size: 1.25rem;
   line-height: 1;
