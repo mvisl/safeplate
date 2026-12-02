@@ -4,9 +4,9 @@
   const known = new Map(catalog.map((item) => [item.id, item]));
   const copy = {
     en: { heading: "I have a food allergy", note: "Original wording · untranslated",
-      request: "Could you ask the kitchen to check these ingredients in this dish, including in flour or coatings, and check whether frying oil, cookware or utensils are shared?" },
+      request: "Please check the dish, including flour and coatings. Any shared frying oil, pans or utensils?" },
     it: { heading: "Ho un’allergia alimentare", note: "Nome originale · non tradotto",
-      request: "Può chiedere in cucina di verificare se questi ingredienti sono presenti nel piatto, anche nella farina o nella panatura, e se si usano olio di frittura, pentole o utensili in comune?" }
+      request: "Verificate il piatto, anche farina e panatura. Olio di frittura, pentole o utensili in comune?" }
   };
 
   let state = { ids: [], custom: [], language: "it" };
@@ -204,7 +204,7 @@
     byId("search").focus({preventScroll:true});
   };
   byId("search").oninput = renderResults;
-  byId("show").onclick = () => { openCard(); byId("front").focus(); };
+  byId("show").onclick = () => { openCard(); byId("front").focus({preventScroll:true}); };
   byId("front").onclick = () => turn(true);
   byId("back").addEventListener("click", (event) => {
     if (event.target.closest(".language") || window.getSelection()?.toString()) return;
