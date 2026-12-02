@@ -397,3 +397,29 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   color: #e3c4a8;
   font-size: 1.12rem;
 }
+
+html, body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+.card {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  touch-action: pan-y pinch-zoom;
+}
+.card > .face { min-inline-size: 0; }
+.card > .back[hidden] {
+  position: absolute;
+  inset: 0;
+}
+.front {
+  min-height: clamp(250px, calc(100dvh - 180px), 390px);
+}
+.front canvas {
+  display: block;
+  min-inline-size: 0;
+  width: min(100%, 340px, max(160px, calc(100dvh - 215px)));
+}
+@media (max-height: 600px) {
+  .present { margin-block-start: 22px; }
+}
