@@ -40,6 +40,7 @@
     const tray = byId("selected");
     const currentScroll = tray.scrollLeft;
     const currentItems = items();
+    byId("chosen").classList.toggle("has-selection", currentItems.length > 0);
     byId("selection-status").textContent = `${currentItems.length} ingredients selected`;
     byId("show").disabled = !hasItems();
     byId("edit").hidden = !hasItems();

@@ -182,7 +182,16 @@ img.ingredient-art {
     #22365b;
 }
 
-#chosen { margin: 6px 0 0; }
+#chosen {
+  height: 0;
+  margin-block-start: 0;
+  overflow: hidden;
+  transition: height .24s cubic-bezier(.22,.61,.36,1), margin-block-start .24s ease;
+}
+#chosen.has-selection { height: 62px; margin-block-start: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  #chosen { transition: none; }
+}
 #selected {
   display: flex;
   align-items: center;
