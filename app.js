@@ -148,8 +148,11 @@
     drawQR([strings.heading, ...rows.map((item) => item[language] + (item.custom ? " — " + strings.note : "")), strings.request].join("\n"));
   }
   function face(back) {
-    byId("front").hidden = back;
-    byId("back").hidden = !back;
+    const frontFace = byId("front"), textFace = byId("back");
+    frontFace.hidden = frontFace.inert = back;
+    textFace.hidden = textFace.inert = !back;
+    frontFace.setAttribute("aria-hidden", String(back));
+    textFace.setAttribute("aria-hidden", String(!back));
   }
 
   let turning = false;
