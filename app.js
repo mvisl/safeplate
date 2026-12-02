@@ -182,14 +182,39 @@
     }
     return image;
   }
+  function highlightMatch(node, label, query) {
+    if (!query) { node.textContent = label; return; }
+    const characters = Array.from(label);
+    const offsets = [];
+    for (const [index, character] of characters.entries()) {
+      for (let i = 0; i < fold(character).length; i++) offsets.push(index);
+    }
+    const normalized = fold(label);
+    let cursor = 0;
+    let match = normalized.indexOf(query);
+    while (match >= 0) {
+      const start = offsets[match];
+      const end = offsets[match + query.length - 1] + 1;
+      node.append(characters.slice(cursor, start).join(""), el("mark", characters.slice(start, end).join("")));
+      cursor = end;
+      match = normalized.indexOf(query, match + query.length);
+    }
+    node.append(characters.slice(cursor).join(""));
+  }
+
   function renderResults() {
     const query = fold(byId("search").textContent.trim().replace(/\s+/g, " "));
     const list = alphabeticCatalog.filter((item) => query
       ? [item.en, item.it, known.get(item.category)?.en, known.get(item.category)?.it].some((value) => value && fold(value).includes(query))
       : !item.category);
     byId("results").replaceChildren(...list.map((item) => {
-      const li = el("li"), label = el("label"), text = el("span", item.en), check = el("input");
-      if (item.category) text.append(el("small", known.get(item.category)?.en));
+      const li = el("li"), label = el("label"), text = el("span"), check = el("input");
+      highlightMatch(text, item.en, query);
+      if (item.category) {
+        const category = el("small");
+        highlightMatch(category, known.get(item.category)?.en || "", query);
+        text.append(category);
+      }
       check.type = "checkbox";
       check.checked = state.ids.includes(item.id);
       check.onchange = () => {
@@ -379,12 +404,30 @@
   searchField.addEventListener("beforeinput", (event) => {
     if (event.inputType === "insertParagraph" || event.inputType === "insertLineBreak") event.preventDefault();
   });
-  searchField.addEventListener("input", () => {
-    searchField.dataset.empty = String(!searchField.textContent.trim());
+  const clearSearch = byId("clear-search");
+  function updateSearch() {
+    const empty = !searchField.textContent.trim();
+    searchField.dataset.empty = String(empty);
+    clearSearch.hidden = !searchField.textContent;
     renderResults();
+  }
+  function resetSearch() {
+    searchField.textContent = "";
+    updateSearch();
+    searchField.focus({preventScroll: true});
+  }
+  searchField.addEventListener("input", updateSearch);
+  searchField.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && searchField.textContent) {
+      event.preventDefault();
+      resetSearch();
+    }
   });
+  clearSearch.onclick = resetSearch;
   searchField.parentElement.addEventListener("click", (event) => {
-    if (event.target !== searchField) searchField.focus({preventScroll: true});
+    if (event.target !== searchField && !event.target.closest("button")) {
+      searchField.focus({preventScroll: true});
+    }
   });
   byId("show").onclick = () => { openCard(); byId("front").focus({preventScroll:true}); };
   byId("front").onclick = () => turn(true);
