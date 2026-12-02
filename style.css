@@ -494,22 +494,24 @@ header:has(#ingredient-search:not([hidden])) > :not(#ingredient-search) { visibi
   inset-inline-end: 0;
   inset-block-start: 0;
   width: 100%;
-  padding-inline-start: 4px;
-  gap: 4px;
+  padding-inline-start: 0;
+  gap: 8px;
   overflow: hidden;
   letter-spacing: normal;
   font-size: 1rem;
 }
 #ingredient-search:focus-within { overflow: hidden; }
 #close-search {
+  display: grid;
+  place-items: center;
   flex: 0 0 44px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: inherit;
-  font-size: 1.65rem;
-  line-height: 1;
 }
+#close-search svg { width: 21px; height: 21px; }
 #close-search:focus-visible { outline-offset: -6px; }
 @media (prefers-reduced-motion: no-preference) {
   #ingredient-search:not([hidden]) { animation: open-header-search .26s cubic-bezier(.2,.7,.3,1); }
