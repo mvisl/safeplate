@@ -519,3 +519,8 @@ header:has(#ingredient-search:not([hidden])) > :not(#ingredient-search) { visibi
     from { width: 44px; }
   }
 }
+
+.setup.is-filtering > :is(h1, p, .selection-pane) { display: none; }
+@media (min-width: 800px) {
+  .setup.is-filtering { grid-template-areas: "results results"; }
+}

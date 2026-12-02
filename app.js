@@ -208,13 +208,17 @@
       ? [item.en, item.it, known.get(item.category)?.en, known.get(item.category)?.it].some((value) => value && fold(value).includes(query))
       : !item.category);
     const customRow = byId("custom");
+    customRow.hidden = Boolean(query && list.length);
     byId("results").replaceChildren(...list.map((item) => {
       const li = el("li"), label = el("label"), text = el("span"), check = el("input");
       highlightMatch(text, item.en, query);
-      if (item.category) {
-        const category = el("small");
-        highlightMatch(category, known.get(item.category)?.en || "", query);
-        text.append(category);
+      const group = known.get(item.category)?.en || "";
+      const showItalianMatch = query && !fold(item.en).includes(query) && !fold(group).includes(query);
+      const detail = showItalianMatch ? item.it : group;
+      if (detail) {
+        const subtitle = el("small");
+        highlightMatch(subtitle, detail, query);
+        text.append(subtitle);
       }
       check.type = "checkbox";
       check.checked = state.ids.includes(item.id);
@@ -416,6 +420,7 @@
   function updateSearch() {
     const empty = !searchField.textContent.trim();
     searchField.dataset.empty = String(empty);
+    byId("setup").classList.toggle("is-filtering", !empty);
     clearSearch.hidden = !searchField.textContent;
     renderResults();
   }
@@ -496,6 +501,11 @@
     input.value = "";
     toggleCustom(false);
     persist();
+    if (byId("setup").classList.contains("is-filtering")) {
+      searchField.textContent = "";
+      updateSearch();
+      customToggle.focus({preventScroll: true});
+    }
     updateSelection(name);
   };
   byId("custom-name").oninput = (event) => event.target.setCustomValidity("");
