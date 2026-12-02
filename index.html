@@ -8,20 +8,20 @@
 <link rel="stylesheet" href="style.css?v=qr-icon-28">
 <script defer src="vendor/qrcode.js"></script>
 <script defer src="catalog.js?v=art-2"></script>
-<script defer src="app.js?v=alphabet-26"></script>
+<script defer src="app.js?v=editor-29"></script>
 </head>
 <body>
 <main>
 <header><button id="edit" class="edit-ingredients" aria-label="Edit ingredients" title="Edit ingredients" hidden><span class="check-line" aria-hidden="true"></span><span class="check-line" aria-hidden="true"></span><span class="qr-glyph" aria-hidden="true"></span></button><span>SafePlate</span></header>
 <section id="setup" class="setup" hidden>
-<h1>Food allergies</h1>
+<h1 id="setup-title" tabindex="-1">Food allergies</h1>
 <p>Choose the ingredients to show on your card.</p>
-<label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Search ingredients" aria-label="Search ingredients"></label>
+<label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search ingredients" aria-label="Search ingredients"></label>
 <ul id="results" class="results"></ul>
 <div id="custom">
 <button type="button" class="custom-toggle" aria-controls="custom-body" aria-expanded="false"><span aria-hidden="true">+</span> Add your own ingredient</button>
 <div id="custom-body" inert>
-<form id="custom-form" class="custom-form"><input id="custom-name" maxlength="80" required placeholder="Ingredient name" aria-label="Ingredient name"><button type="submit">Add</button></form>
+<form id="custom-form" class="custom-form" autocomplete="off"><input id="custom-name" autocomplete="off" maxlength="80" required placeholder="Ingredient name" aria-label="Ingredient name"><button type="submit">Add</button></form>
 </div>
 </div>
 <aside class="selection-pane" aria-label="Your allergy card">

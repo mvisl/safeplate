@@ -319,7 +319,7 @@
     updateSelection();
     renderResults();
     window.scrollTo(0, 0);
-    byId("search").focus({preventScroll:true});
+    byId("setup-title").focus({preventScroll:true});
   };
   byId("search").oninput = renderResults;
   byId("show").onclick = () => { openCard(); byId("front").focus({preventScroll:true}); };
