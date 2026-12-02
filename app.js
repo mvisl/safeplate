@@ -102,7 +102,7 @@
   function updateSelection(added) {
     const tray = byId("selected");
     const animateLayout = !byId("setup").hidden && motionAllowed();
-    const movingBlocks = [byId("results"), byId("custom")];
+    const movingBlocks = [byId("results")];
     const previousChips = new Map();
     const previousBlocks = movingBlocks.map((block) => {
       const rect = block.getBoundingClientRect();
@@ -207,6 +207,7 @@
     const list = alphabeticCatalog.filter((item) => query
       ? [item.en, item.it, known.get(item.category)?.en, known.get(item.category)?.it].some((value) => value && fold(value).includes(query))
       : !item.category);
+    const customRow = byId("custom");
     byId("results").replaceChildren(...list.map((item) => {
       const li = el("li"), label = el("label"), text = el("span"), check = el("input");
       highlightMatch(text, item.en, query);
@@ -231,6 +232,7 @@
       message.style.padding = "12px";
       byId("results").append(message);
     }
+    byId("results").append(customRow);
   }
   function drawQR(payload) {
     const canvas = byId("qr");

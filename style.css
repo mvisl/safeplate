@@ -129,25 +129,23 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   -webkit-backdrop-filter: blur(13px);
   mask-image: linear-gradient(180deg, transparent 0%, #000 78%);
 }
-#custom { margin-top: 12px; }
 #custom .custom-toggle {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   width: 100%;
-  min-height: 48px;
-  padding: 8px 14px;
-  border: 1px solid #e3bb8240;
-  border-radius: 14px;
-  background: #29221d;
-  color: var(--paper);
-  font-size: .96rem;
+  min-height: 62px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
   text-align: start;
 }
 .custom-toggle span {
   display: inline-grid;
   place-items: center;
-  flex: 0 0 20px;
+  flex: 0 0 44px;
   height: 20px;
   font-size: 1.25rem;
   line-height: 1;
@@ -166,7 +164,7 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   gap: 0;
   min-height: 0;
   margin: 0;
-  padding-inline: 4px;
+  padding-inline: 14px;
   overflow: hidden;
 }
 #custom .custom-form input {
@@ -178,16 +176,17 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   border: 1px solid #e3bb8250;
   border-right: 0;
   border-radius: 24px 0 0 24px;
-  background: #29221d;
-  color: inherit;
+  background: #fff4e4;
+  color: var(--ink);
 }
 #custom .custom-form button {
   min-height: 46px;
   margin: 4px 0;
   padding: 0 15px;
   border-radius: 0 24px 24px 0;
+  color: var(--paper);
 }
-#custom .custom-form :focus-visible { outline-offset: -3px; }
+#custom :focus-visible { outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) {
   #custom-body, .custom-toggle span { transition: none; }
 }
@@ -328,7 +327,6 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
 .desktop-selection-title, #desktop-empty { display: none; }
 #chosen { order: 1; }
 #results { order: 2; }
-#custom { order: 3; }
 .footer { order: 4; }
 
 @media (min-width: 800px) {
@@ -336,7 +334,7 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   .setup {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(250px, .51fr);
-    grid-template-areas: "title ." "intro ." "search ." "results selection" "custom selection";
+    grid-template-areas: "title ." "intro ." "search ." "results selection";
     column-gap: 32px;
     align-items: start;
   }
@@ -344,7 +342,6 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   .setup > p { grid-area: intro; }
   .search { grid-area: search; }
   #results { grid-area: results; margin-top: 20px; }
-  #custom { grid-area: custom; }
   .selection-pane {
     display: flex;
     flex-direction: column;
