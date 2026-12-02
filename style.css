@@ -431,14 +431,7 @@ html, body {
 
 .edit-ingredients:not([data-action="qr"]) .card-glyph,
 .edit-ingredients[data-action="qr"] .check-line { display: none; }
-.card-glyph {
-  width: 17px;
-  height: 21px;
-  border: 1.5px solid currentColor;
-  border-radius: 4px;
-  background: linear-gradient(currentColor 0 0) center 7px / 8px 1.5px no-repeat,
-    linear-gradient(currentColor 0 0) center 11px / 8px 1.5px no-repeat;
-}
+.card-glyph { width: 24px; height: 24px; }
 #toggle-search {
   display: grid;
   place-items: center;
