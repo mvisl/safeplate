@@ -77,7 +77,7 @@
     const image = el(item.image ? "img" : "span");
     image.className = "ingredient-art";
     if (item.image) {
-      image.src = item.image + "?v=alpha-10";
+      image.src = item.image + "?v=alpha-11";
       image.alt = "";
     } else {
       image.setAttribute("aria-hidden", "true");
