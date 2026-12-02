@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15110e">
 <title>SafePlate · Allergy card</title>
-<link rel="stylesheet" href="style.css?v=art-2">
+<link rel="stylesheet" href="style.css?v=art-3">
 <script defer src="vendor/qrcode.js"></script>
 <script defer src="catalog.js?v=art-2"></script>
 <script defer src="app.js?v=art-2"></script>
@@ -16,7 +16,7 @@
 <section id="setup" class="setup" hidden>
 <h1>Food allergies</h1>
 <p>Choose the ingredients to show on your card.</p>
-<label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search ingredients" aria-label="Search ingredients"></label>
+<label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Search ingredients" aria-label="Search ingredients"></label>
 <section id="chosen" hidden><h2>Selected</h2><ul id="selected"></ul></section>
 <ul id="results" class="results"></ul>
 <form id="custom"><label for="custom-name">Add your own ingredient</label><div><input id="custom-name" maxlength="80" required placeholder="Ingredient name"><button type="submit">Add</button></div></form>
