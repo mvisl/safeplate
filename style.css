@@ -311,8 +311,10 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   align-items: center;
   gap: 12px;
   background: #30261f;
-  padding: 12px 14px;
+  min-height: 50px;
+  padding: 10px 14px;
   font-size: 1rem;
+  line-height: 24px;
 }
 .remove-mark { margin-inline-start: 3px; color: #e3c4a8; font-size: 1.12rem; }
 .results { margin-top: 18px; }
@@ -378,15 +380,14 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   border: 1px dashed #e3c4a8;
   border-radius: 24px;
   color: var(--paper);
+  min-height: 50px;
   opacity: .4;
-  transition: opacity .18s ease;
 }
-#selected .suggestion-chip:hover,
-#selected .suggestion-chip:focus-within { opacity: .9; }
 #selected .suggestion-chip button {
   min-inline-size: 0;
   border: 0;
-  padding: 12px 0 12px 14px;
+  min-height: 48px;
+  padding: 10px 0 10px 14px;
   background: transparent;
   overflow-wrap: anywhere;
   text-align: start;
