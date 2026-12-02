@@ -188,6 +188,17 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   color: #9a471e;
   font-size: 1.3rem;
 }
+.primary {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: white;
+  padding: 12px 24px;
+  font-weight: 650;
+}
+.primary:disabled { opacity: .65; cursor: default; }
+.primary span { margin-inline-start: 8px; }
 #custom :focus-visible { outline-offset: -3px; }
 #custom .custom-form:has(input:focus-visible) {
   box-shadow: inset 0 0 0 2px #b96d43;
