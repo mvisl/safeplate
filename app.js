@@ -2,6 +2,13 @@
   const byId = (id) => document.getElementById(id);
   const key = "safeplate.profile.v1";
   const known = new Map(catalog.map((item) => [item.id, item]));
+  const companions = {
+    chickpeas: [["chickpea-flour", "Check flour made from chickpeas"], ["sesame", "Often paired in hummus"]],
+    "chickpea-flour": [["chickpeas", "Check whole chickpeas separately"]],
+    sesame: [["chickpeas", "Often paired in hummus"]],
+    wheat: [["eggs", "May be used together in breading"]],
+    eggs: [["wheat", "May be used together in breading"]]
+  };
   const copy = {
     en: { heading: "I have a food allergy", note: "Original wording · untranslated",
       request: "Please check the dish, including flour and coatings. Any shared frying oil, pans or utensils?" },
@@ -9,7 +16,7 @@
       request: "Verificate il piatto, anche farina e panatura. Olio di frittura, pentole o utensili in comune?" }
   };
 
-  let state = { ids: [], custom: [], language: "it" };
+  let state = { ids: [], custom: [], dismissed: [], language: "it" };
   let storageAvailable = true;
   try {
     const saved = JSON.parse(localStorage.getItem(key));
@@ -17,6 +24,7 @@
       state = {
         ids: [...new Set(saved.ids.filter((id) => known.has(id)))],
         custom: [...new Set(saved.custom.filter((item) => typeof item === "string" && item.length > 0 && item.length <= 80))],
+        dismissed: Array.isArray(saved.dismissed) ? saved.dismissed.filter((id) => known.has(id)) : [],
         language: saved.language === "en" ? "en" : "it"
       };
     }
@@ -35,6 +43,40 @@
   const items = () => [...catalog.filter((item) => state.ids.includes(item.id)),
     ...state.custom.map((name) => ({ en: name, it: name, custom: true }))];
   const fold = (s) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+  function suggestionChip() {
+    const candidate = [...state.ids].reverse().flatMap((id) => companions[id] || [])
+      .find(([id]) => !state.ids.includes(id) && !state.dismissed.includes(id) &&
+        !state.custom.some((name) => [known.get(id).en, known.get(id).it].some((label) => fold(label) === fold(name))));
+    if (!candidate) return null;
+    const [id, reason] = candidate;
+    const name = known.get(id).en;
+    const li = el("li");
+    li.className = "suggestion-chip";
+    li.title = reason;
+    const add = el("button", "＋ " + name);
+    add.type = "button";
+    add.setAttribute("aria-label", "Add suggested ingredient: " + name + ". " + reason);
+    const dismiss = el("button", "×");
+    dismiss.type = "button";
+    dismiss.setAttribute("aria-label", "Hide suggestion: " + name);
+    add.onclick = () => {
+      state.ids.push(id);
+      persist();
+      renderResults();
+      updateSelection(id);
+      byId("selected").querySelector(".just-added button")?.focus({preventScroll:true});
+    };
+    dismiss.onclick = () => {
+      state.dismissed.push(id);
+      persist();
+      updateSelection();
+      (byId("selected").querySelector(".suggestion-chip button") || byId("search"))
+        .focus({preventScroll:true});
+    };
+    li.append(add, dismiss);
+    return li;
+  }
 
   function updateSelection(added) {
     const tray = byId("selected");
@@ -66,6 +108,8 @@
       li.append(button);
       return li;
     }));
+    const suggestion = suggestionChip();
+    if (suggestion) tray.append(suggestion);
     tray.scrollTop = currentScroll;
     const chip = tray.querySelector(".just-added");
     if (chip) {
