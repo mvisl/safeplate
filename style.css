@@ -459,3 +459,10 @@ html, body {
   .setup:has(#chosen.has-selection) #results { margin-top: 12px; }
   #selected button:focus-visible { outline-offset: -3px; }
 }
+
+@media (max-width: 799px) {
+  .present { margin-block-start: 28px; }
+}
+@media (max-width: 799px) and (max-height: 600px) {
+  .present { margin-block-start: 22px; }
+}
