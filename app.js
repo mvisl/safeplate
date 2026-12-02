@@ -163,17 +163,16 @@
     turning = true;
     const card = byId("card");
     const rotate = (angle) => ({ transform: `perspective(950px) rotateY(${angle}deg)` });
-    const direction = toText ? 1 : -1;
     const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     try {
       if (motion) {
-        await card.animate([rotate(0), rotate(direction * 90)], {
+        await card.animate([rotate(0), rotate(-90)], {
           duration: 300, easing: "ease-in", fill: "forwards"
         }).finished;
       }
       face(toText);
       if (motion) {
-        const opening = card.animate([rotate(-direction * 90), rotate(0)], {
+        const opening = card.animate([rotate(90), rotate(0)], {
           duration: 360, easing: "ease-out"
         });
         card.getAnimations().filter((animation) => animation !== opening)
