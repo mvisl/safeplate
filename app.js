@@ -229,7 +229,7 @@
     }));
     if (!list.length) {
       const message = el("li", "No matching ingredients.");
-      message.style.padding = "12px";
+      message.className = "empty-results";
       byId("results").append(message);
     }
     byId("results").append(customRow);
