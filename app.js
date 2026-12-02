@@ -390,28 +390,57 @@
     shortcut.title = label;
   }
 
-  function openCard() {
-    if (!hasItems()) return;
-    renderCard();
-    face(false);
-    byId("setup").hidden = true;
-    byId("present").hidden = false;
-    updateShortcut();
-    byId("saved-message").textContent = storageAvailable ? "Profile saved in this browser." : "This browser could not save the profile.";
-    window.scrollTo(0, 0);
-  }
-  byId("edit").onclick = () => {
-    if (!byId("setup").hidden) {
-      openCard();
-      byId("front").focus({preventScroll: true});
+  let screenTransition;
+  function switchScreen(change, incoming) {
+    if (screenTransition) return;
+    if (!motionAllowed()) {
+      change();
       return;
     }
-    byId("present").hidden = true;
-    byId("setup").hidden = false;
-    updateSelection();
-    renderResults();
-    window.scrollTo(0, 0);
-    byId("setup-title").focus({preventScroll:true});
+    if (document.startViewTransition) {
+      const transition = document.startViewTransition(change);
+      screenTransition = transition;
+      transition.finished.catch(() => {}).finally(() => {
+        if (screenTransition === transition) screenTransition = null;
+      });
+      return;
+    }
+    change();
+    incoming.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}],
+      {duration: 220, easing: "ease-out"});
+  }
+
+  function openCard(animate = false) {
+    if (!hasItems()) return;
+    const setup = byId("setup");
+    const present = byId("present");
+    const change = () => {
+      renderCard();
+      face(false);
+      setup.hidden = true;
+      present.hidden = false;
+      updateShortcut();
+      byId("saved-message").textContent = storageAvailable ? "Profile saved in this browser." : "This browser could not save the profile.";
+      window.scrollTo(0, 0);
+      if (animate) byId("front").focus({preventScroll: true});
+    };
+    if (animate) switchScreen(change, present);
+    else change();
+  }
+
+  byId("edit").onclick = () => {
+    if (!byId("setup").hidden) {
+      openCard(true);
+      return;
+    }
+    switchScreen(() => {
+      byId("present").hidden = true;
+      byId("setup").hidden = false;
+      updateSelection();
+      renderResults();
+      window.scrollTo(0, 0);
+      byId("setup-title").focus({preventScroll: true});
+    }, byId("setup"));
   };
   const searchField = byId("search");
   searchField.addEventListener("beforeinput", (event) => {
@@ -451,7 +480,7 @@
       searchField.focus({preventScroll: true});
     }
   });
-  byId("show").onclick = () => { openCard(); byId("front").focus({preventScroll:true}); };
+  byId("show").onclick = () => openCard(true);
   byId("front").onclick = () => turn(true);
   byId("flip-back").onclick = () => turn(!byId("front").hidden);
   byId("back").addEventListener("click", (event) => {
