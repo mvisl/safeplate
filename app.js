@@ -379,6 +379,7 @@
     const label = editing ? "My card" : "Edit ingredients";
     shortcut.hidden = !hasItems();
     byId("toggle-search").hidden = !editing;
+    if (!editing && !searchPanel.hidden) toggleSearch(false, false);
     shortcut.dataset.action = editing ? "qr" : "edit";
     shortcut.setAttribute("aria-label", label);
     shortcut.title = label;
@@ -434,17 +435,18 @@
   clearSearch.onclick = resetSearch;
   const searchToggle = byId("toggle-search");
   const searchPanel = byId("ingredient-search");
-  function toggleSearch(open) {
+  function toggleSearch(open, restoreFocus = true) {
     searchPanel.hidden = !open;
     searchToggle.setAttribute("aria-expanded", String(open));
     if (open) searchField.focus();
     else {
       searchField.textContent = "";
       updateSearch();
-      searchToggle.focus({preventScroll: true});
+      if (restoreFocus) searchToggle.focus({preventScroll: true});
     }
   }
-  searchToggle.onclick = () => toggleSearch(searchPanel.hidden);
+  searchToggle.onclick = () => toggleSearch(true);
+  byId("close-search").onclick = () => toggleSearch(false);
   searchField.parentElement.addEventListener("click", (event) => {
     if (event.target !== searchField && !event.target.closest("button")) {
       searchField.focus({preventScroll: true});

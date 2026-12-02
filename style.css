@@ -337,13 +337,12 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   .setup {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(250px, .51fr);
-    grid-template-areas: "title ." "intro ." "search ." "results selection";
+    grid-template-areas: "title ." "intro ." "results selection";
     column-gap: 32px;
     align-items: start;
   }
   .setup h1 { grid-area: title; }
   .setup > p { grid-area: intro; }
-  .search { grid-area: search; }
   #results { grid-area: results; margin-top: 20px; }
   .selection-pane {
     display: flex;
@@ -493,4 +492,35 @@ html, body {
   background: #edb786;
   border-radius: 2px;
   font-weight: 600;
+}
+
+header { position: relative; }
+header:has(#ingredient-search:not([hidden])) > :not(#ingredient-search) { visibility: hidden; }
+#ingredient-search {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 0;
+  width: 100%;
+  padding-inline-start: 4px;
+  gap: 4px;
+  overflow: hidden;
+  letter-spacing: normal;
+  font-size: 1rem;
+}
+#ingredient-search:focus-within { overflow: hidden; }
+#close-search {
+  flex: 0 0 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+#close-search:focus-visible { outline-offset: -6px; }
+@media (prefers-reduced-motion: no-preference) {
+  #ingredient-search:not([hidden]) { animation: open-header-search .26s cubic-bezier(.2,.7,.3,1); }
+  @keyframes open-header-search {
+    from { width: 44px; }
+  }
 }
