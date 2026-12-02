@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15110e">
 <title>SafePlate · Allergy card</title>
-<link rel="stylesheet" href="style.css?v=art-3">
+<link rel="stylesheet" href="style.css?v=art-4">
 <script defer src="vendor/qrcode.js"></script>
 <script defer src="catalog.js?v=art-2"></script>
-<script defer src="app.js?v=art-2"></script>
+<script defer src="app.js?v=art-4"></script>
 </head>
 <body>
 <main>
@@ -30,7 +30,7 @@
 <div id="back" class="face back" hidden>
 <div class="card-top"><strong id="heading"></strong><label class="language"><span class="sr-only">Card language</span><select id="language"><option value="it">Italiano</option><option value="en">English</option></select></label></div>
 <ul id="ingredients"></ul><p id="request"></p>
-<button class="return" id="flip-back" type="button">↻ &nbsp; QR code</button>
+<button class="fold" id="flip-back" type="button" aria-label="Show QR code"></button>
 </div>
 </div>
 <p id="saved-message" role="status"></p>

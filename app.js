@@ -163,7 +163,11 @@
   byId("search").oninput = renderResults;
   byId("show").onclick = () => { openCard(); byId("front").focus(); };
   byId("front").onclick = () => { face(true); byId("language").focus(); };
-  byId("flip-back").onclick = () => { face(false); byId("front").focus(); };
+  byId("back").addEventListener("click", (event) => {
+    if (event.target.closest(".language") || window.getSelection()?.toString()) return;
+    face(false);
+    byId("front").focus({preventScroll:true});
+  });
   byId("language").onchange = (event) => {
     state.language = event.target.value;
     persist();
