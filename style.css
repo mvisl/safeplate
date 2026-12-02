@@ -423,3 +423,16 @@ html, body {
 @media (max-height: 600px) {
   .present { margin-block-start: 22px; }
 }
+
+#heading {
+  font: 400 clamp(1.05rem, 4.2vw, 1.28rem)/1.22 Georgia, serif;
+  letter-spacing: -.012em;
+}
+@media (hover: hover) { .card > .face { cursor: grab; } }
+.card.is-dragging > .face { cursor: grabbing; user-select: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .card.is-dragging > .face {
+    animation: none;
+    --fold-size: var(--drag-fold, 56px);
+  }
+}

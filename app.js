@@ -201,17 +201,22 @@
     textFace.setAttribute("aria-hidden", String(!back));
   }
 
+  const card = byId("card");
+  const rotate = (angle) => ({ transform: `perspective(950px) rotateY(${angle}deg)` });
+  const motionAllowed = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let turning = false;
-  async function turn(toText) {
+  let drag = null;
+  let suppressClickUntil = 0;
+
+  async function turn(toText, startAngle = 0) {
     if (turning) return;
     turning = true;
-    const card = byId("card");
-    const rotate = (angle) => ({ transform: `perspective(950px) rotateY(${angle}deg)` });
-    const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = motionAllowed();
     try {
       if (motion) {
-        await card.animate([rotate(0), rotate(-90)], {
-          duration: 300, easing: "ease-in", fill: "forwards"
+        await card.animate([rotate(startAngle), rotate(-90)], {
+          duration: Math.max(110, 300 * (1 - Math.abs(startAngle) / 90)),
+          easing: "ease-in", fill: "forwards"
         }).finished;
       }
       face(toText);
@@ -228,6 +233,60 @@
       turning = false;
     }
   }
+  card.addEventListener("pointerdown", (event) => {
+    if (turning || drag || !event.isPrimary || event.button !== 0 || event.target.closest(".language")) return;
+    const bounds = card.getBoundingClientRect();
+    if (event.clientX < bounds.left + bounds.width * .52) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      width: bounds.width, progress: 0, active: false };
+    if (event.pointerType === "mouse" && !event.target.closest("button")) event.preventDefault();
+  });
+
+  window.addEventListener("pointermove", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const horizontal = drag.x - event.clientX;
+    const vertical = Math.abs(drag.y - event.clientY);
+    if (!drag.active) {
+      if (vertical > 12 && vertical > Math.abs(horizontal)) { drag = null; return; }
+      if (horizontal < 9 || horizontal <= vertical) return;
+      drag.active = true;
+      card.setPointerCapture(event.pointerId);
+      card.classList.add("is-dragging");
+    }
+    drag.progress = Math.max(0, Math.min(1, horizontal / (drag.width * .53)));
+    if (motionAllowed()) {
+      card.style.transform = rotate(-80 * drag.progress).transform;
+      card.style.setProperty("--drag-fold", `${56 + drag.progress * 47}px`);
+    }
+  });
+
+  function releaseDrag(event, cancelled = false) {
+    if (drag?.id !== event.pointerId) return;
+    const { active, progress } = drag;
+    drag = null;
+    if (!active) return;
+    suppressClickUntil = performance.now() + 350;
+    const startAngle = -80 * progress;
+    card.style.removeProperty("transform");
+    card.style.removeProperty("--drag-fold");
+    card.classList.remove("is-dragging");
+    if (!cancelled && progress >= .42) {
+      turn(!byId("front").hidden, startAngle);
+    } else if (motionAllowed()) {
+      card.animate([rotate(startAngle), rotate(0)], {duration: 220, easing: "ease-out"});
+    }
+  }
+  window.addEventListener("pointerup", (event) => releaseDrag(event));
+  window.addEventListener("pointercancel", (event) => releaseDrag(event, true));
+  card.addEventListener("lostpointercapture", (event) => releaseDrag(event, true));
+  card.addEventListener("click", (event) => {
+    if (event.detail && performance.now() < suppressClickUntil) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressClickUntil = 0;
+    }
+  }, true);
+
   function openCard() {
     if (!hasItems()) return;
     renderCard();
