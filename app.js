@@ -2,6 +2,7 @@
   const byId = (id) => document.getElementById(id);
   const key = "safeplate.profile.v1";
   const known = new Map(catalog.map((item) => [item.id, item]));
+  const alphabeticCatalog = [...catalog].sort((a, b) => a.en.localeCompare(b.en, "en"));
   const companions = {
     chickpeas: [["chickpea-flour", "Check flour made from chickpeas"], ["sesame", "Often paired in hummus"]],
     "chickpea-flour": [["chickpeas", "Check whole chickpeas separately"]],
@@ -130,7 +131,7 @@
   }
   function renderResults() {
     const query = fold(byId("search").value.trim());
-    const list = catalog.filter((item) => query
+    const list = alphabeticCatalog.filter((item) => query
       ? [item.en, item.it, known.get(item.category)?.en, known.get(item.category)?.it].some((value) => value && fold(value).includes(query))
       : !item.category);
     byId("results").replaceChildren(...list.map((item) => {
