@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30">
+  <defs>
+    <clipPath id="diagonals">
+      <path d="M30 15H0V0Zm0 0V0h30Zm0 0h30v15Zm0 0v15H0Z"/>
+    </clipPath>
+  </defs>
+  <path fill="#173566" d="M0 0h60v30H0z"/>
+  <path stroke="#fff" stroke-width="6" d="m0 0 60 30M60 0 0 30"/>
+  <path clip-path="url(#diagonals)" stroke="#bf2435" stroke-width="4" d="m0 0 60 30M60 0 0 30"/>
+  <path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/>
+  <path stroke="#bf2435" stroke-width="6" d="M30 0v30M0 15h60"/>
+</svg>

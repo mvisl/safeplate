@@ -272,14 +272,7 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
 }
 .flag[data-language="it"] { background: linear-gradient(90deg, #138448 33.3%, #fff 33.3% 66.7%, #bd2632 66.7%); }
 .flag[data-language="en"] {
-  background:
-    linear-gradient(0deg, transparent 41%, #bc2533 41% 59%, transparent 59%),
-    linear-gradient(90deg, transparent 41%, #bc2533 41% 59%, transparent 59%),
-    linear-gradient(0deg, transparent 34%, #fff 34% 66%, transparent 66%),
-    linear-gradient(90deg, transparent 34%, #fff 34% 66%, transparent 66%),
-    linear-gradient(45deg, transparent 42%, #fff 42% 58%, transparent 58%),
-    linear-gradient(-45deg, transparent 42%, #fff 42% 58%, transparent 58%),
-    #22365b;
+  background: #173566 url("assets/flag-en.svg") center / 140% 100% no-repeat;
 }
 
 #chosen {
