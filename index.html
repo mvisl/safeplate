@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15110e">
 <title>SafePlate · Allergy card</title>
-<link rel="stylesheet" href="style.css?v=chips-17">
+<link rel="stylesheet" href="style.css?v=polish-18">
 <script defer src="vendor/qrcode.js"></script>
 <script defer src="catalog.js?v=art-2"></script>
-<script defer src="app.js?v=turn-14"></script>
+<script defer src="app.js?v=polish-18"></script>
 </head>
 <body>
 <main>
@@ -18,7 +18,12 @@
 <p>Choose the ingredients to show on your card.</p>
 <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" placeholder="Search ingredients" aria-label="Search ingredients"></label>
 <ul id="results" class="results"></ul>
-<form id="custom"><label for="custom-name">Add your own ingredient</label><div><input id="custom-name" maxlength="80" required placeholder="Ingredient name"><button type="submit">Add</button></div></form>
+<div id="custom">
+<button type="button" class="custom-toggle" aria-controls="custom-body" aria-expanded="false"><span aria-hidden="true">+</span> Add your own ingredient</button>
+<div id="custom-body" inert>
+<form id="custom-form" class="custom-form"><input id="custom-name" maxlength="80" required placeholder="Ingredient name" aria-label="Ingredient name"><button type="submit">Add</button></form>
+</div>
+</div>
 <aside class="selection-pane" aria-label="Your allergy card">
 <h2 class="desktop-selection-title">Selected ingredients</h2>
 <p id="desktop-empty">Choose ingredients from the catalogue.</p>

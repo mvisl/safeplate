@@ -214,7 +214,14 @@
     persist();
     renderCard();
   };
-  byId("custom").onsubmit = (event) => {
+  const customToggle = byId("custom").querySelector(".custom-toggle");
+  customToggle.onclick = () => {
+    const expanded = customToggle.getAttribute("aria-expanded") === "true";
+    customToggle.setAttribute("aria-expanded", String(!expanded));
+    byId("custom-body").inert = expanded;
+    if (!expanded) byId("custom-name").focus({preventScroll:true});
+  };
+  byId("custom-form").onsubmit = (event) => {
     event.preventDefault();
     const input = byId("custom-name"), name = input.value.trim();
     if (!name || name.length > 80) return;
