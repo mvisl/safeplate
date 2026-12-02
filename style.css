@@ -166,14 +166,14 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .5rem}h2
   14% { --fold-size: 32px; }
 }
 @keyframes curl-hover {
-  from { --fold-size: 50px; }
-  to { --fold-size: 73px; }
+  from { --fold-size: 56px; }
+  to { --fold-size: clamp(78px, 24vw, 102px); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .face { animation: curl-cue 5s ease-in-out infinite; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .face:hover { animation: curl-hover .63s ease-in-out infinite alternate; }
+  .face:hover { animation: curl-hover .74s ease-in-out infinite alternate; }
 }
 #heading:focus { outline: none; }
 .language {
