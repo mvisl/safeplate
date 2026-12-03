@@ -264,5 +264,91 @@ const catalog = [
     "it": "Calamari",
     "category": "molluscs",
     "image": "assets/squid.png"
+  },
+  {
+    "id": "borlotti-beans",
+    "en": "Borlotti beans",
+    "it": "Fagioli borlotti",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "pinto-beans",
+    "en": "Pinto beans",
+    "it": "Fagioli pinto",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "navy-beans",
+    "en": "Navy beans",
+    "it": "Fagioli bianchi piccoli",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "green-beans",
+    "en": "Green beans",
+    "it": "Fagiolini",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "mung-beans",
+    "en": "Mung beans",
+    "it": "Fagioli mung",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "adzuki-beans",
+    "en": "Adzuki beans",
+    "it": "Fagioli azuki",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "black-eyed-peas",
+    "en": "Black-eyed peas",
+    "it": "Fagioli dall’occhio",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "lima-beans",
+    "en": "Lima beans",
+    "it": "Fagioli di Lima",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "split-peas",
+    "en": "Split peas",
+    "it": "Piselli spezzati",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "pea-protein",
+    "en": "Pea protein",
+    "it": "Proteine di pisello",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "pea-flour",
+    "en": "Pea flour",
+    "it": "Farina di piselli",
+    "category": "",
+    "image": ""
+  },
+  {
+    "id": "lentil-flour",
+    "en": "Lentil flour",
+    "it": "Farina di lenticchie",
+    "category": "",
+    "image": ""
   }
 ];
+
+const legumeIDs = new Set(["chickpeas", "chickpea-flour", "peas", "lentils", "fava-beans", "kidney-beans", "black-beans", "cannellini-beans", "borlotti-beans", "pinto-beans", "navy-beans", "green-beans", "mung-beans", "adzuki-beans", "black-eyed-peas", "lima-beans", "split-peas", "pea-protein", "pea-flour", "lentil-flour"]);

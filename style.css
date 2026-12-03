@@ -567,3 +567,14 @@ header:has(#header-search.is-open) > :is(#edit, span) {
   ::view-transition-group(ingredient-card) { animation-duration: 260ms; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
 }
+
+.results input[type="checkbox"]:indeterminate::after {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 2px;
+  background: var(--ink);
+}
+@media (forced-colors: active) {
+  .results input[type="checkbox"]:indeterminate::after { content: none; }
+}

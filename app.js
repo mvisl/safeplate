@@ -2,7 +2,11 @@
   const byId = (id) => document.getElementById(id);
   const key = "safeplate.profile.v1";
   const known = new Map(catalog.map((item) => [item.id, item]));
-  const alphabeticCatalog = [...catalog].sort((a, b) => a.en.localeCompare(b.en, "en"));
+  const catalogLanguage = /^it(?:-|$)/i.test(navigator.language) ? "it" : "en";
+  const catalogName = (item) => item[catalogLanguage];
+  const catalogCollator = new Intl.Collator(catalogLanguage, { sensitivity: "base" });
+  const legumeGroup = { id: "legumes-group", en: "Legumes", it: "Legumi", image: "assets/kidney-beans.png" };
+  const legumeNames = ["legumes", "legumi", "бобовые"];
   const companions = {
     chickpeas: [["chickpea-flour", "Check flour made from chickpeas"], ["sesame", "Often paired in hummus"]],
     "chickpea-flour": [["chickpeas", "Check whole chickpeas separately"]],
@@ -204,28 +208,58 @@
 
   function renderResults() {
     const query = fold(byId("search").textContent.trim().replace(/\s+/g, " "));
-    const list = alphabeticCatalog.filter((item) => query
-      ? [item.en, item.it, known.get(item.category)?.en, known.get(item.category)?.it].some((value) => value && fold(value).includes(query))
-      : !item.category);
+    const groupSearch = legumeNames.includes(query);
+    const list = catalog.filter((item) => query
+      ? (groupSearch && legumeIDs.has(item.id)) || [item.en, item.it, known.get(item.category)?.en, known.get(item.category)?.it].some((value) => value && fold(value).includes(query))
+      : !item.category && !legumeIDs.has(item.id));
+    if (!query || groupSearch) list.push(legumeGroup);
+    list.sort((a, b) => catalogCollator.compare(catalogName(a), catalogName(b)));
     const customRow = byId("custom");
     customRow.hidden = Boolean(query && list.length);
     byId("results").replaceChildren(...list.map((item) => {
       const li = el("li"), label = el("label"), text = el("span"), check = el("input");
-      highlightMatch(text, item.en, query);
-      const group = known.get(item.category)?.en || "";
-      const showItalianMatch = query && !fold(item.en).includes(query) && !fold(group).includes(query);
-      const detail = showItalianMatch ? item.it : group;
+      const name = catalogName(item);
+      highlightMatch(text, name, query);
+      const isGroup = item === legumeGroup;
+      const category = known.get(item.category);
+      const group = category ? catalogName(category) : "";
+      const alternate = item[catalogLanguage === "en" ? "it" : "en"];
+      const alternateMatches = query && !fold(name).includes(query) && !fold(group).includes(query) && fold(alternate).includes(query);
+      const scope = catalogLanguage === "it"
+        ? "20 · senza arachidi, soia e lupini"
+        : "20 · no peanut, soy or lupin";
+      const detail = isGroup ? scope : alternateMatches ? alternate : group;
       if (detail) {
         const subtitle = el("small");
         highlightMatch(subtitle, detail, query);
         text.append(subtitle);
       }
       check.type = "checkbox";
-      check.checked = state.ids.includes(item.id);
+      check.dataset.ingredient = item.id;
+      function updateCheckbox() {
+        if (isGroup) {
+          const count = state.ids.filter((id) => legumeIDs.has(id)).length;
+          check.checked = count === legumeIDs.size;
+          check.indeterminate = count > 0 && !check.checked;
+        } else {
+          check.checked = state.ids.includes(item.id);
+        }
+      }
+      updateCheckbox();
       check.onchange = () => {
-        state.ids = check.checked ? [...state.ids, item.id] : state.ids.filter((id) => id !== item.id);
+        if (isGroup) {
+          state.ids = check.checked
+            ? [...new Set([...state.ids, ...legumeIDs])]
+            : state.ids.filter((id) => !legumeIDs.has(id));
+        } else {
+          state.ids = check.checked ? [...state.ids, item.id] : state.ids.filter((id) => id !== item.id);
+        }
         persist();
-        updateSelection(check.checked ? item.id : undefined);
+        if (isGroup || legumeIDs.has(item.id)) {
+          renderResults();
+          byId("results").querySelector(`input[data-ingredient="${item.id}"]`)?.focus({preventScroll: true});
+        }
+        updateSelection(!isGroup && check.checked ? item.id : undefined);
       };
       label.append(ingredientArt(item), text, check);
       li.append(label);
