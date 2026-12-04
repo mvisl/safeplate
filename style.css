@@ -620,15 +620,6 @@ header:has(#header-search.is-open) > :is(#edit, span) {
   color: var(--paper);
   border-radius: 14px;
 }
-.legume-art-fallback { display: grid; place-items: center; }
-.legume-art-fallback::before {
-  content: "";
-  width: 24px;
-  height: 14px;
-  border: 1.5px solid #d8ae85;
-  border-radius: 65% 40% 56% 44% / 75% 54% 63% 45%;
-  transform: rotate(-30deg);
-}
 @media (max-width: 599px) {
   #legumes-dialog {
     width: 100%;

@@ -270,84 +270,84 @@ const catalog = [
     "en": "Borlotti beans",
     "it": "Fagioli borlotti",
     "category": "",
-    "image": ""
+    "image": "assets/borlotti-beans.png"
   },
   {
     "id": "pinto-beans",
     "en": "Pinto beans",
     "it": "Fagioli pinto",
     "category": "",
-    "image": ""
+    "image": "assets/pinto-beans.png"
   },
   {
     "id": "navy-beans",
     "en": "Navy beans",
     "it": "Fagioli bianchi piccoli",
     "category": "",
-    "image": ""
+    "image": "assets/navy-beans.png"
   },
   {
     "id": "green-beans",
     "en": "Green beans",
     "it": "Fagiolini",
     "category": "",
-    "image": ""
+    "image": "assets/green-beans.png"
   },
   {
     "id": "mung-beans",
     "en": "Mung beans",
     "it": "Fagioli mung",
     "category": "",
-    "image": ""
+    "image": "assets/mung-beans.png"
   },
   {
     "id": "adzuki-beans",
     "en": "Adzuki beans",
     "it": "Fagioli azuki",
     "category": "",
-    "image": ""
+    "image": "assets/adzuki-beans.png"
   },
   {
     "id": "black-eyed-peas",
     "en": "Black-eyed peas",
     "it": "Fagioli dall’occhio",
     "category": "",
-    "image": ""
+    "image": "assets/black-eyed-peas.png"
   },
   {
     "id": "lima-beans",
     "en": "Lima beans",
     "it": "Fagioli di Lima",
     "category": "",
-    "image": ""
+    "image": "assets/lima-beans.png"
   },
   {
     "id": "split-peas",
     "en": "Split peas",
     "it": "Piselli spezzati",
     "category": "",
-    "image": ""
+    "image": "assets/split-peas.png"
   },
   {
     "id": "pea-protein",
     "en": "Pea protein",
     "it": "Proteine di pisello",
     "category": "",
-    "image": ""
+    "image": "assets/pea-protein.png"
   },
   {
     "id": "pea-flour",
     "en": "Pea flour",
     "it": "Farina di piselli",
     "category": "",
-    "image": ""
+    "image": "assets/pea-flour.png"
   },
   {
     "id": "lentil-flour",
     "en": "Lentil flour",
     "it": "Farina di lenticchie",
     "category": "",
-    "image": ""
+    "image": "assets/lentil-flour.png"
   }
 ];
 

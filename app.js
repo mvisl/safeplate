@@ -167,9 +167,7 @@
       state.ids = check.checked ? [...state.ids, item.id] : state.ids.filter((id) => id !== item.id);
       applyLegumesDialog();
     };
-    const artwork = ingredientArt(item);
-    if (!item.image) artwork.classList.add("legume-art-fallback");
-    label.append(artwork, el("span", catalogName(item)), check);
+    label.append(ingredientArt(item), el("span", catalogName(item)), check);
     entry.append(label);
     byId("legumes-items").append(entry);
   }
