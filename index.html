@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15110e">
 <title>SafePlate · Allergy card</title>
-<link rel="stylesheet" href="style.css?v=private-legumes-1">
+<link rel="stylesheet" href="style.css?v=private-legumes-chip-1">
 <script defer src="vendor/qrcode.js"></script>
 <script defer src="catalog.js?v=private-legumes-1"></script>
-<script defer src="app.js?v=private-legumes-1"></script>
+<script defer src="app.js?v=private-legumes-chip-1"></script>
 </head>
 <body>
 <main>
@@ -34,7 +34,7 @@
 <aside class="selection-pane" aria-label="Your allergy card">
 <h2 class="desktop-selection-title">Selected ingredients</h2>
 <p id="desktop-empty">Choose ingredients from the catalogue.</p>
-<section id="chosen" aria-label="Selected ingredients"><ul id="selected"></ul><span id="selection-status" class="sr-only" role="status"></span></section>
+<section id="chosen" aria-label="Selected ingredients"><ul id="selected"></ul><button type="button" id="clear-selection" hidden></button><span id="selection-status" class="sr-only" role="status"></span></section>
 <div class="footer"><button class="primary" id="show" type="button">Show my card <span aria-hidden="true">›</span></button></div>
 </aside>
 </section>
@@ -52,5 +52,28 @@
 <p id="saved-message" role="status"></p>
 </section>
 </main>
+<dialog id="legumes-dialog" aria-labelledby="legumes-title">
+  <div class="legumes-panel">
+    <div class="legumes-heading">
+      <h2 id="legumes-title"></h2>
+      <button type="button" id="legumes-close" autofocus>×</button>
+    </div>
+    <p id="legumes-count" role="status"></p>
+    <div class="legumes-actions">
+      <button type="button" id="legumes-all"></button>
+      <button type="button" id="legumes-none"></button>
+    </div>
+    <ul id="legumes-items"></ul>
+  </div>
+</dialog>
+<dialog id="clear-selection-dialog" aria-labelledby="clear-selection-title">
+  <div class="clear-selection-panel">
+    <h2 id="clear-selection-title"></h2>
+    <div class="clear-selection-actions">
+      <button type="button" id="cancel-clear-selection" autofocus></button>
+      <button type="button" id="confirm-clear-selection"></button>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>

@@ -68,6 +68,13 @@
   }
   const fold = (s) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
+  function groupSeparator() {
+    const separator = el("span", "|");
+    separator.className = "legumes-separator";
+    separator.setAttribute("aria-hidden", "true");
+    return separator;
+  }
+
   function suggestionChip() {
     const candidate = [...state.ids].reverse().flatMap((id) => companions[id] || [])
       .find(([id]) => !state.ids.includes(id) && !state.dismissed.includes(id) &&
@@ -103,6 +110,101 @@
     return li;
   }
 
+  const legumesDialog = byId("legumes-dialog");
+  legumesDialog.lang = catalogLanguage;
+  const legumeMembers = catalog.filter((item) => legumeIDs.has(item.id))
+    .sort((a, b) => catalogCollator.compare(catalogName(a), catalogName(b)));
+  const legumeCopy = catalogLanguage === "it"
+    ? { types: "tipi", of: "di", selected: "selezionati", all: "Seleziona tutti", none: "Deseleziona tutti", close: "Chiudi Legumi" }
+    : { types: "types", of: "of", selected: "selected", all: "Select all", none: "Clear all", close: "Close Legumes" };
+  const legumeCount = () => state.ids.filter((id) => legumeIDs.has(id)).length;
+  const legumeStatus = (count) => `${count} ${legumeCopy.of} ${legumeMembers.length}`;
+
+  function setLegumes(checked) {
+    state.ids = checked
+      ? [...new Set([...state.ids, ...legumeIDs])]
+      : state.ids.filter((id) => !legumeIDs.has(id));
+  }
+
+  function syncLegumesDialog() {
+    const count = legumeCount();
+    byId("legumes-count").textContent = `${legumeStatus(count)} ${legumeCopy.selected}`;
+    byId("legumes-all").setAttribute("aria-disabled", String(count === legumeMembers.length));
+    byId("legumes-none").setAttribute("aria-disabled", String(count === 0));
+    for (const input of byId("legumes-items").querySelectorAll("input")) {
+      input.checked = state.ids.includes(input.value);
+    }
+  }
+
+  function applyLegumesDialog() {
+    persist();
+    renderResults();
+    updateSelection();
+    syncLegumesDialog();
+  }
+
+  byId("legumes-title").textContent = catalogName(legumeGroup);
+  byId("legumes-close").setAttribute("aria-label", legumeCopy.close);
+  byId("legumes-close").onclick = () => legumesDialog.close();
+  for (const [id, checked, label] of [
+    ["legumes-all", true, legumeCopy.all], ["legumes-none", false, legumeCopy.none]
+  ]) {
+    const button = byId(id);
+    button.textContent = label;
+    button.onclick = () => {
+      if (button.getAttribute("aria-disabled") === "true") return;
+      setLegumes(checked);
+      applyLegumesDialog();
+    };
+  }
+  for (const item of legumeMembers) {
+    const entry = el("li");
+    const label = el("label");
+    const check = el("input");
+    check.type = "checkbox";
+    check.value = item.id;
+    check.onchange = () => {
+      state.ids = check.checked ? [...state.ids, item.id] : state.ids.filter((id) => id !== item.id);
+      applyLegumesDialog();
+    };
+    label.append(el("span", catalogName(item)), check);
+    entry.append(label);
+    byId("legumes-items").append(entry);
+  }
+  legumesDialog.addEventListener("close", () => {
+    const target = byId("legumes-chip") || byId("results").querySelector('input[data-ingredient="legumes-group"]')
+      || byId("toggle-search");
+    target.focus();
+  });
+
+  const clearSelection = byId("clear-selection");
+  const clearDialog = byId("clear-selection-dialog");
+  clearDialog.lang = clearSelection.lang = catalogLanguage;
+  const clearCopy = catalogLanguage === "it"
+    ? { action: "Svuota selezione", title: "Rimuovere tutti gli allergeni selezionati dalla scheda?", cancel: "Annulla", confirm: "Rimuovi tutti" }
+    : { action: "Clear selection", title: "Remove all selected allergens from the card?", cancel: "Cancel", confirm: "Remove all" };
+  clearSelection.textContent = clearCopy.action;
+  byId("clear-selection-title").textContent = clearCopy.title;
+  const cancelClear = byId("cancel-clear-selection");
+  cancelClear.textContent = clearCopy.cancel;
+  const confirmClear = byId("confirm-clear-selection");
+  confirmClear.textContent = clearCopy.confirm;
+  clearSelection.onclick = () => {
+    if (hasItems()) clearDialog.showModal();
+  };
+  cancelClear.onclick = () => clearDialog.close();
+  confirmClear.onclick = () => {
+    state.ids = [];
+    state.custom = [];
+    persist();
+    renderResults();
+    updateSelection();
+    clearDialog.close();
+  };
+  clearDialog.addEventListener("close", () => {
+    (hasItems() ? clearSelection : byId("setup-title")).focus({preventScroll: true});
+  });
+
   function updateSelection(added) {
     const tray = byId("selected");
     const animateLayout = !byId("setup").hidden && motionAllowed();
@@ -118,13 +220,40 @@
     }
     const currentScroll = tray.scrollTop;
     const currentItems = items();
+    clearSelection.hidden = currentItems.length === 0;
     byId("chosen").classList.toggle("has-selection", currentItems.length > 0);
     byId("desktop-empty").hidden = currentItems.length > 0;
     byId("selection-status").textContent = `${currentItems.length} ingredients selected`;
     byId("show").disabled = !hasItems();
     updateShortcut();
-    tray.replaceChildren(...currentItems.map((item) => {
+    const firstLegume = currentItems.find((item) => !item.custom && legumeIDs.has(item.id));
+    const count = legumeCount();
+    const visibleItems = currentItems.filter((item) => item.custom || !legumeIDs.has(item.id) || item === firstLegume);
+    tray.replaceChildren(...visibleItems.map((item) => {
       const li = el("li");
+      if (item === firstLegume) {
+        li.dataset.item = "legumes-group";
+        const detail = count === legumeMembers.length ? `${count} ${legumeCopy.types}` : legumeStatus(count);
+        const button = el("button");
+        button.id = "legumes-chip";
+        button.lang = catalogLanguage;
+        button.type = "button";
+        button.setAttribute("aria-haspopup", "dialog");
+        button.setAttribute("aria-controls", "legumes-dialog");
+        const chevron = el("span", "⌄");
+        chevron.setAttribute("aria-hidden", "true");
+        const caption = el("span");
+        caption.append(catalogName(legumeGroup), groupSeparator(), detail);
+        button.append(caption, chevron);
+        button.onclick = () => {
+          syncLegumesDialog();
+          legumesDialog.showModal();
+          byId("legumes-items").scrollTop = 0;
+        };
+        if (legumeIDs.has(added)) li.classList.add("just-added");
+        li.append(button);
+        return li;
+      }
       li.dataset.item = itemKey(item);
       const button = el("button");
       const remove = el("span", "×");
@@ -221,17 +350,20 @@
       const name = catalogName(item);
       highlightMatch(text, name, query);
       const isGroup = item === legumeGroup;
+      if (isGroup) label.lang = catalogLanguage;
       const category = known.get(item.category);
       const group = category ? catalogName(category) : "";
       const alternate = item[catalogLanguage === "en" ? "it" : "en"];
       const alternateMatches = query && !fold(name).includes(query) && !fold(group).includes(query) && fold(alternate).includes(query);
-      const scope = catalogLanguage === "it"
-        ? "20 · senza arachidi, soia e lupini"
-        : "20 · no peanut, soy or lupin";
-      const detail = isGroup ? scope : alternateMatches ? alternate : group;
-      if (detail) {
+      const detail = alternateMatches ? alternate : group;
+      if (isGroup || detail) {
         const subtitle = el("small");
-        highlightMatch(subtitle, detail, query);
+        if (isGroup) {
+          const exclusions = catalogLanguage === "it" ? "senza arachidi, soia e lupini" : "no peanut, soy or lupin";
+          subtitle.append(String(legumeMembers.length), groupSeparator(), exclusions);
+        } else {
+          highlightMatch(subtitle, detail, query);
+        }
         text.append(subtitle);
       }
       check.type = "checkbox";
@@ -248,9 +380,7 @@
       updateCheckbox();
       check.onchange = () => {
         if (isGroup) {
-          state.ids = check.checked
-            ? [...new Set([...state.ids, ...legumeIDs])]
-            : state.ids.filter((id) => !legumeIDs.has(id));
+          setLegumes(check.checked);
         } else {
           state.ids = check.checked ? [...state.ids, item.id] : state.ids.filter((id) => id !== item.id);
         }
