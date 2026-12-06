@@ -272,60 +272,24 @@
 
   const clearSelection = byId("clear-selection");
   const clearDialog = byId("clear-selection-dialog");
-  // The action lives in a quiet "more" menu in the editor header, beside search.
-  // The menu is only there while the editor is showing, something is selected
-  // and search is closed; nothing about it is drawn in the chip area.
-  const selectionMenu = byId("selection-menu");
-  const selectionMenuButton = byId("selection-menu-button");
-  const selectionMenuList = byId("selection-menu-list");
-  clearDialog.lang = selectionMenu.lang = catalogLanguage;
+  // The action is a quiet eraser icon in the editor header, beside search. It
+  // is only there while the editor is showing, something is selected and
+  // search is closed; it opens the confirmation directly.
+  clearDialog.lang = clearSelection.lang = catalogLanguage;
   const clearCopy = catalogLanguage === "it"
-    ? { menu: "Opzioni selezione", action: "Rimuovi tutti i selezionati", title: "Rimuovere tutti gli allergeni selezionati dalla scheda?", cancel: "Annulla", confirm: "Rimuovi tutti" }
-    : { menu: "Selection options", action: "Remove all selected", title: "Remove all selected allergens from the card?", cancel: "Cancel", confirm: "Remove all" };
-  clearSelection.textContent = clearCopy.action;
-  selectionMenuButton.setAttribute("aria-label", clearCopy.menu);
-  selectionMenuButton.title = clearCopy.menu;
-  selectionMenuList.setAttribute("aria-label", clearCopy.menu);
-  function closeSelectionMenu(restoreFocus = false) {
-    if (selectionMenuList.hidden) return;
-    selectionMenuList.hidden = true;
-    selectionMenuButton.setAttribute("aria-expanded", "false");
-    if (restoreFocus) selectionMenuButton.focus({preventScroll: true});
+    ? { action: "Svuota selezione", title: "Rimuovere tutti gli allergeni selezionati dalla scheda?", cancel: "Annulla", confirm: "Rimuovi tutti" }
+    : { action: "Clear selection", title: "Remove all selected allergens from the card?", cancel: "Cancel", confirm: "Remove all" };
+  clearSelection.setAttribute("aria-label", clearCopy.action);
+  clearSelection.title = clearCopy.action;
+  function syncClearSelection() {
+    clearSelection.hidden = byId("setup").hidden || !hasItems() || !searchPanel.inert;
   }
-  function openSelectionMenu() {
-    selectionMenuList.hidden = false;
-    selectionMenuButton.setAttribute("aria-expanded", "true");
-    clearSelection.focus({preventScroll: true});
-  }
-  function syncSelectionMenu() {
-    const available = !byId("setup").hidden && hasItems() && searchPanel.inert;
-    if (!available) closeSelectionMenu();
-    selectionMenu.hidden = !available;
-  }
-  selectionMenuButton.onclick = () => selectionMenuList.hidden ? openSelectionMenu() : closeSelectionMenu();
-  selectionMenu.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !selectionMenuList.hidden) {
-      event.preventDefault();
-      event.stopPropagation();
-      closeSelectionMenu(true);
-    } else if (event.key === "Tab") {
-      closeSelectionMenu();
-    } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-      event.preventDefault();
-      if (selectionMenuList.hidden) openSelectionMenu();
-      else clearSelection.focus({preventScroll: true});
-    }
-  });
-  document.addEventListener("pointerdown", (event) => {
-    if (!selectionMenu.contains(event.target)) closeSelectionMenu();
-  });
   byId("clear-selection-title").textContent = clearCopy.title;
   const cancelClear = byId("cancel-clear-selection");
   cancelClear.textContent = clearCopy.cancel;
   const confirmClear = byId("confirm-clear-selection");
   confirmClear.textContent = clearCopy.confirm;
   clearSelection.onclick = () => {
-    closeSelectionMenu();
     if (hasItems()) clearDialog.showModal();
   };
   cancelClear.onclick = () => clearDialog.close();
@@ -338,7 +302,7 @@
     clearDialog.close();
   };
   clearDialog.addEventListener("close", () => {
-    (selectionMenu.hidden ? byId("setup-title") : selectionMenuButton).focus({preventScroll: true});
+    (clearSelection.hidden ? byId("setup-title") : clearSelection).focus({preventScroll: true});
   });
 
   const untranslatedDialog = byId("untranslated-dialog");
@@ -957,7 +921,7 @@
     shortcut.hidden = false;
     shortcut.disabled = editing && !hasItems();
     searchShell.hidden = !editing;
-    syncSelectionMenu();
+    syncClearSelection();
     if (!editing && !searchPanel.inert) toggleSearch(false, false);
     shortcut.dataset.action = editing ? "qr" : "edit";
     shortcut.setAttribute("aria-label", label);
@@ -1078,7 +1042,7 @@
     searchPanel.inert = !open;
     searchToggle.setAttribute("aria-expanded", String(open));
     byId("setup").classList.toggle("is-searching", open);
-    syncSelectionMenu();
+    syncClearSelection();
     syncSearchCount();
     if (open) searchField.focus({preventScroll: true});
     else {

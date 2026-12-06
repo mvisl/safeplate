@@ -815,54 +815,36 @@ header:has(#header-search.is-open) > :is(#edit, span) {
   #legumes-dialog[open]::backdrop { animation-duration: .34s; }
 }
 
-/* Selection menu: a quiet ellipsis beside the header search, the same place at
-   every width. It sits before the search shell in the markup, so the opening
-   search simply covers it; the popup is lifted above the page while open. */
-#selection-menu {
+/* Clear selection: a quiet outline eraser beside the header search, the same
+   place at every width. It sits before the search shell in the markup, so the
+   opening search simply covers it. */
+#clear-selection {
   position: absolute;
   inset-inline-end: 52px;
   inset-block-start: 50%;
   transform: translateY(-50%);
-  letter-spacing: normal;
-}
-#selection-menu:has(#selection-menu-button[aria-expanded="true"]) { z-index: 5; }
-#selection-menu-button {
   display: grid;
   place-items: center;
   width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: #c9b9a7;
-  transition: color .15s ease, background-color .15s ease;
+  transition: color .15s ease;
 }
-#selection-menu-button svg { width: 22px; height: 22px; fill: currentColor; }
-#selection-menu-button:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--paper); }
-#selection-menu-button[aria-expanded="true"] { background: #e3bb8222; }
-#selection-menu-button:focus-visible { outline-offset: -3px; }
-#selection-menu-list {
-  position: absolute;
-  inset-inline-end: 0;
-  inset-block-start: calc(100% + 6px);
-  padding: 5px;
-  border: 1px solid #e3bb8260;
-  border-radius: 14px;
-  background: #29221d;
-  box-shadow: 0 10px 28px #0008;
+#clear-selection[hidden] { display: none; }
+#clear-selection svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-#clear-selection {
-  display: block;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--paper);
-  font-size: .92rem;
-  white-space: nowrap;
-  text-align: start;
-}
-#clear-selection:is(:hover, :focus-visible) { background: #e3bb8222; }
+#clear-selection:is(:hover, :focus-visible) { color: var(--paper); }
 #clear-selection:focus-visible { outline-offset: -3px; }
 #clear-selection-dialog {
   width: min(390px, calc(100% - 32px));
