@@ -1,3 +1,7 @@
+// `aliases` are exact alternative names for that one record only: a search finds
+// the record when the whole query equals an alias (case and accents ignored).
+// A whole-ingredient alias never stands for its flour or other derivative, and
+// names that can mean several ingredients (e.g. "gram flour") are left out.
 const catalog = [
   {
     "id": "peanuts",
@@ -101,6 +105,7 @@ const catalog = [
     "id": "chickpeas",
     "en": "Chickpeas",
     "it": "Ceci",
+    "aliases": ["garbanzo", "garbanzos", "garbanzo bean", "garbanzo beans", "cece"],
     "category": "",
     "image": "assets/chickpeas.png"
   },
@@ -108,6 +113,7 @@ const catalog = [
     "id": "chickpea-flour",
     "en": "Chickpea flour",
     "it": "Farina di ceci",
+    "aliases": ["besan", "garbanzo flour", "garbanzo bean flour"],
     "category": "",
     "image": "assets/chickpea-flour.png"
   },

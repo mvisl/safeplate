@@ -108,20 +108,28 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   flex: 0 0 48px;
   object-fit: contain;
 }
+/* While the on-screen keyboard covers the page bottom, the page grows by the
+   covered height so the add-ingredient form can be scrolled clear of it. */
+body { padding-bottom: var(--keyboard-inset, 0px); }
 .back li { display: flex; align-items: center; gap: 12px; }
 .back .ingredient-art { width: 56px; height: 56px; flex-basis: 56px; }
 .back li > span { min-width: 0; }small{display:block;opacity:.78}#selected button,#custom button{border:1px solid #e3bb8250;border-radius:24px;background:#28201a;color:inherit;padding:4px 13px}.footer {
-  position: sticky;
+  /* Pinned to the viewport, not to the list: the card button keeps the same
+     centre and bottom edge whatever the list length, scroll offset or mode. */
+  position: fixed;
+  inset-inline: 0;
   bottom: 0;
   z-index: 2;
   isolation: isolate;
   padding: 33px 0 max(13px,env(safe-area-inset-bottom));
   text-align: center;
+  pointer-events: none;
 }
+.footer > .primary { pointer-events: auto; }
 .footer::before {
   content: "";
   position: absolute;
-  inset: 0 -16px -1px;
+  inset: 0 0 -1px;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(180deg, transparent, #15110e62 49%, #15110ee0 100%);
@@ -160,8 +168,11 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   align-items: center;
   min-height: 62px;
   margin: 0;
-  padding-inline: 8px 12px;
-  gap: 8px;
+  /* Same padding, gap and 48px leading frame as the ingredient rows above, so
+     the cancel cross is centred on the artwork column and the typed name starts
+     on the ingredient titles' edge. */
+  padding: 7px 14px;
+  gap: 14px;
   background: #f5e2c9;
 }
 #custom .custom-form input {
@@ -169,10 +180,17 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   min-width: 0;
   min-height: 44px;
   padding: 5px 0;
+  margin: 0;
   border: 0;
+  border-radius: 0;
   outline: 0;
   background: transparent;
   color: var(--ink);
+  caret-color: #9a471e;
+  /* Asks for the dark system keyboard where the browser follows the scheme. */
+  color-scheme: dark;
+  text-align: start;
+  appearance: none;
 }
 #custom .custom-form input::placeholder { color: #705643; }
 #custom .custom-form button[type="submit"] {
@@ -181,12 +199,25 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   color: var(--paper);
 }
 #custom #cancel-custom {
-  flex: 0 0 44px;
+  display: block;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  min-height: 0;
   padding: 0;
   border: 0;
+  border-radius: 12px;
   background: transparent;
   color: #9a471e;
-  font-size: 1.3rem;
+}
+#cancel-custom svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 .primary {
   min-height: 48px;
@@ -206,7 +237,12 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
 
 .present{max-width:460px;margin:clamp(28px,9dvh,85px) auto 0}.card{display:grid;perspective:950px}.card>.face{grid-area:1/1;align-self:stretch}.card>.face[hidden]{display:block!important;visibility:hidden;pointer-events:none}.card>.front[hidden]{display:grid!important}.face{background:var(--paper);color:var(--ink);border-radius:27px;min-height:390px;width:100%}.front{display:grid;align-content:center;justify-items:center;gap:23px;padding:25px}.front canvas{width:min(100%,340px);height:auto;image-rendering:pixelated;aspect-ratio:1}.front>span,.language{font-size:.82rem}.back{padding:25px 24px 20px}.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.back ul{margin:20px 0}.back li{font:clamp(1.52rem,6vw,2.2rem)/1.15 Georgia,serif;padding:9px 0;overflow-wrap:anywhere}.back li+li{border-top:1px solid #59463726}.back small{font: .78rem/1.35 -apple-system,sans-serif;margin-top:4px}.back p{font-size:.98rem}#saved-message{font-size:.78rem;text-align:center;margin-top:15px}.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 
-.back { position: relative; cursor: pointer; padding-bottom: 38px; }
+/* Text face: its height follows its content (no QR-sized minimum), with a
+   tighter inset and just enough room under the last row for the corner fold. */
+.back { position: relative; cursor: pointer; min-height: 0; padding: 14px 20px 30px; }
+/* The flag is 30px in a 44px target: pull the target out so the flag itself
+   lines up with the panel's right edge. */
+.back .language { margin-inline-end: -7px; }
 .back p { font-size: 1.11rem; font-weight: 400; }
 .fold {
   position: absolute;
@@ -271,7 +307,9 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   to { --fold-size: clamp(78px, 24vw, 102px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .face { animation: curl-cue 5s ease-in-out infinite; }
+  /* The recurring cue stops once the person has flipped the card themselves
+     (app.js sets .flip-learned); the static fold, hover curl and drag remain. */
+  .card:not(.flip-learned) > .face { animation: curl-cue 5s ease-in-out infinite; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card:not(.is-dragging) > .face:hover,
@@ -335,13 +373,43 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
 .results label:has(input:checked) { background: #eddbc0; }
 #selected button > span:first-child { min-inline-size: 0; overflow-wrap: anywhere; text-align: start; }
 .remove-mark { flex: none; }
+#legumes-chip .chip-chevron { display: block; flex: none; width: 16px; height: 16px; margin-inline: -2px -3px; }
+/* Quiet suggestions: their own line under the selected chips, faint and
+   transparent with a dashed outline, firming up only on hover or focus. */
+#suggested {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 8px;
+  min-height: 0;
+  margin: 8px 0 0;
+  padding: 0 4px;
+  list-style: none;
+}
+#suggested:empty { display: none; }
+#suggested li { max-inline-size: 100%; }
+#suggested button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 10px 14px;
+  border: 1px dashed #e3c4a8;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--paper);
+  font-size: 1rem;
+  line-height: 24px;
+  opacity: .4;
+  transition: opacity .15s ease;
+}
+#suggested button:is(:hover, :focus-visible) { opacity: .9; }
+#suggested button > span:last-child { min-inline-size: 0; overflow-wrap: anywhere; text-align: start; }
 .setup { display: flex; flex-direction: column; }
-.setup > p { margin: 0 0 22px; }
+.setup-intro > p { margin: 0 0 22px; }
 .selection-pane { display: contents; }
 .desktop-selection-title, #desktop-empty { display: none; }
 #chosen { order: 1; }
 #results { order: 2; }
-.footer { order: 4; }
 
 @media (min-width: 800px) {
   main:has(.setup:not([hidden])) { max-width: 1070px; }
@@ -352,8 +420,9 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
     column-gap: 32px;
     align-items: start;
   }
+  .setup-intro { display: contents; }
   .setup h1 { grid-area: title; }
-  .setup > p { grid-area: intro; }
+  .setup-intro > p { grid-area: intro; }
   #results { grid-area: results; margin-top: 20px; }
   .selection-pane {
     display: flex;
@@ -369,37 +438,33 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   }
   .desktop-selection-title { display: block; margin: 0 0 8px; font-size: 1.06rem; }
   #desktop-empty:not([hidden]) { display: block; color: #c9b9a7; font-size: .88rem; }
-  #selected { max-height: min(48dvh, 420px); }
-  .footer { position: static; padding: 16px 0 0; text-align: start; }
+  /* The chip list stops short of the card button pinned under the pane. */
+  #selected { max-height: min(48dvh, 420px, max(110px, calc(100dvh - 440px))); }
+  /* The card button is pinned to the viewport bottom under the selection pane.
+     The fixed footer repeats main's width, gutters and columns, so the button
+     starts on the pane's content edge without depending on the pane's height
+     or on whether the pane is shown at all. */
+  .footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, .51fr);
+    column-gap: 32px;
+    max-width: 1070px;
+    margin-inline: auto;
+    padding: 0 38px 24px;
+  }
   .footer::before { content: none; }
+  .footer > .primary {
+    grid-column: 2;
+    justify-self: start;
+    margin-inline-start: 23px;
+    box-shadow: 0 6px 22px #0009;
+  }
+  /* A page scrollbar that comes and goes with the list length (long catalogue,
+     short search results) must not shift the columns or the button. */
+  html:has(.setup:not([hidden])) { scrollbar-gutter: stable; }
 }
 
 .front:focus-visible { outline-offset: -5px; }
-
-#selected .suggestion-chip {
-  display: flex;
-  align-items: stretch;
-  border: 1px dashed #e3c4a8;
-  border-radius: 24px;
-  color: var(--paper);
-  min-height: 50px;
-  opacity: .4;
-}
-#selected .suggestion-chip button {
-  min-inline-size: 0;
-  border: 0;
-  min-height: 48px;
-  padding: 10px 0 10px 14px;
-  background: transparent;
-  overflow-wrap: anywhere;
-  text-align: start;
-}
-#selected .suggestion-chip button:last-child {
-  flex: none;
-  padding-inline: 15px 14px;
-  color: #e3c4a8;
-  font-size: 1.12rem;
-}
 
 html, body {
   overflow-x: clip;
@@ -411,12 +476,20 @@ html, body {
   touch-action: pan-y pinch-zoom;
 }
 .card > .face { min-inline-size: 0; }
-.card > .back[hidden] {
+/* The face that is turned away never sizes the card: each face keeps its own
+   height (the QR face its --qr-card-height, the text face its content). */
+.card > .face[hidden] {
   position: absolute;
   inset: 0;
 }
 .front {
   min-height: var(--qr-card-height);
+}
+/* Turned away behind a shorter text face, the QR face must not spill past the
+   card and lengthen the page. */
+.card > .front[hidden] {
+  min-height: 0;
+  overflow: hidden;
 }
 .front canvas {
   display: block;
@@ -457,20 +530,38 @@ html, body {
 #toggle-search[aria-expanded="true"] { cursor: text; }
 
 @media (max-width: 799px) {
-  .setup > p { margin-bottom: 4px; }
-  .setup:has(#chosen.has-selection) > p { margin-bottom: 0; }
+  /* The title and subtitle are the empty placeholder of the selected block.
+     Both share one wrapped flex line (the tray is pulled back over the intro),
+     so the block is as tall as the taller of the two and the catalogue below
+     does not move when the first chip replaces the text. The list's box is
+     dropped so its chips wrap directly in the block.
+     The intro is only faded, so the h1 stays in the accessibility tree and
+     remains a focus target. */
+  .setup { flex-flow: row wrap; }
+  .setup > :is(.setup-intro, #results), .setup #chosen { flex: 0 0 100%; min-inline-size: 0; }
+  .setup-intro > p { margin-bottom: 4px; }
+  .setup:has(#chosen.has-selection) > .setup-intro { opacity: 0; pointer-events: none; user-select: none; }
   .setup #results { margin-top: 16px; }
-  .setup #chosen.has-selection { margin-block-start: 16px; }
-  .setup #chosen.has-selection #selected {
-    max-height: none;
-    overflow: visible;
+  .setup #chosen { margin-block-start: 12px; margin-inline-start: -100%; min-height: 102px; pointer-events: none; }
+  .setup #chosen.has-selection { position: relative; z-index: 1; margin-block-start: 12px; pointer-events: auto; }
+  .setup #chosen.has-selection {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: start;
+    gap: 12px 8px;
     padding-block: 4px;
-    padding-inline: 0;
   }
+  .setup #chosen.has-selection #selected { display: contents; }
   #selected button:focus-visible { outline-offset: -3px; }
+  .setup #suggested { flex: 0 0 100%; margin: 0; padding: 0; }
+  #suggested button:focus-visible { outline-offset: -3px; }
 }
 
 .setup { overflow-anchor: none; }
+@media (max-width: 799px) and (prefers-reduced-motion: no-preference) {
+  .setup-intro { transition: opacity .18s ease; }
+}
 
 .results mark {
   color: inherit;
@@ -480,6 +571,10 @@ html, body {
 }
 
 header { position: relative; }
+header > span {
+  font: 500 1.125rem/1.15 Georgia, serif;
+  letter-spacing: .015em;
+}
 .edit-ingredients:disabled { opacity: .47; cursor: default; }
 header > :is(#edit, span) {
   transition: transform .25s cubic-bezier(.45,0,.85,.45), opacity .21s ease, visibility 0s;
@@ -544,13 +639,59 @@ header:has(#header-search.is-open) > :is(#edit, span) {
   #header-search, #ingredient-search { transition: none; }
 }
 
-.setup.is-filtering > :is(h1, p, .selection-pane) { display: none; }
+/* Narrow setup screen: the header (and its expanding search) follows the scroll.
+   Negative margin + padding keep the resting layout identical. */
+@media (max-width: 799px) {
+  html:has(.setup:not([hidden])) { scroll-padding-top: 70px; }
+  main:has(> .setup:not([hidden])) > header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    min-height: 62px;
+    margin-block: -8px;
+    padding-block: 8px;
+  }
+  main:has(> .setup:not([hidden])) > header::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(-1 * clamp(20px, 5vw, 38px)) -14px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #15110ee8 0%, #15110eb0 62%, transparent 100%);
+    backdrop-filter: blur(13px);
+    -webkit-backdrop-filter: blur(13px);
+    mask-image: linear-gradient(180deg, #000 64%, transparent 100%);
+    opacity: 0;
+    transition: opacity .18s ease;
+  }
+  main:has(> .setup:not([hidden])) > header.is-stuck::before { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main > header::before { transition: none; }
+}
+
+/* Search mode lasts while the header search is open: the intro and the chips
+   step aside. The one footer button is fixed to the viewport and keeps the same
+   label, so its size and position are the same as over the default list. */
+.setup.is-searching > .setup-intro,
+.setup.is-searching :is(#chosen, .desktop-selection-title, #desktop-empty) { display: none; }
+
+@media (max-width: 799px) {
+  /* The fixed footer is 94px tall (more with a home indicator): rows focused
+     from the keyboard scroll clear of it instead of landing underneath. */
+  html:has(.setup:not([hidden])) { scroll-padding-bottom: calc(81px + max(13px, env(safe-area-inset-bottom))); }
+  /* The footer no longer takes up room in the flow, so the list reserves the
+     space itself: scrolled to the end, the last row rests above the button. */
+  .setup { padding-bottom: calc(68px + max(13px, env(safe-area-inset-bottom))); }
+}
 @media (min-width: 800px) {
-  .setup.is-filtering { grid-template-areas: "results results"; }
+  /* With its contents hidden the pane would be an empty frame; it drops its
+     box, and the fixed button inside it stays exactly where it was. */
+  .setup.is-searching .selection-pane { display: contents; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .setup.is-filtering > #results { animation: enter-search-results .21s cubic-bezier(.2,.7,.3,1); }
+  .setup.is-searching > #results { animation: enter-search-results .21s cubic-bezier(.2,.7,.3,1); }
   @keyframes enter-search-results {
     from { opacity: .35; translate: 20px 0; }
   }
@@ -559,8 +700,16 @@ header:has(#header-search.is-open) > :is(#edit, span) {
 
 .present {
   --qr-card-height: clamp(250px, calc(100dvh - 180px), 390px);
-  margin-block-start: max(22px, calc((100dvh - var(--qr-card-height)) / 2 - clamp(20px, 5vw, 38px) - 46px));
+  /* --card-height is the card's measured height (app.js placeCard); until the
+     first measurement it falls back to the QR face's height. A compact card is
+     centred in the viewport, never closer than 20px to the header. */
+  margin-block-start: max(20px, calc((100dvh - var(--card-height, var(--qr-card-height))) / 2 - clamp(20px, 5vw, 38px) - 46px));
 }
+/* Measured taller than 70% of the height below the header: sits under it. */
+.present.is-tall { margin-block-start: 20px; }
+/* Text face: always 20px under the header, folded or unfolded, so opening the
+   kitchen request never moves the card. Measured placement is for the QR face. */
+.present:has(#back:not([hidden])) { margin-block-start: 20px; }
 
 @media (prefers-reduced-motion: no-preference) {
   #results, #card { view-transition-name: ingredient-card; }
@@ -592,14 +741,15 @@ header:has(#header-search.is-open) > :is(#edit, span) {
 #legumes-dialog::backdrop { background: #100c09aa; }
 .legumes-panel {
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   max-height: min(620px, 78dvh);
   padding: 16px;
   gap: 8px;
 }
-.legumes-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.legumes-heading h2 { margin: 0; font-size: 1.2rem; }
-#legumes-count { margin: 0; color: #e3c4a8; font-size: .9rem; }
+.legumes-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.legumes-heading-text { display: grid; gap: 4px; min-width: 0; align-self: center; }
+.legumes-heading h2 { margin: 0; font-size: 1.2rem; line-height: 1.2; }
+#legumes-count { margin: 0; color: #e3c4a8; font-size: .9rem; line-height: 1.25; }
 #legumes-dialog button {
   border: 1px solid #e3bb8260;
   border-radius: 999px;
@@ -607,7 +757,7 @@ header:has(#header-search.is-open) > :is(#edit, span) {
   color: inherit;
   padding-inline: 13px;
 }
-#legumes-close { width: 44px; font-size: 1.25rem; line-height: 1; }
+#legumes-close { flex: none; width: 44px; font-size: 1.25rem; line-height: 1; }
 .legumes-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 4px; }
 #legumes-dialog button[aria-disabled="true"] { opacity: .48; cursor: default; }
 #legumes-items {
@@ -620,6 +770,19 @@ header:has(#header-search.is-open) > :is(#edit, span) {
   color: var(--paper);
   border-radius: 14px;
 }
+/* Category panels (Tree nuts, Crustaceans, Molluscs): the whole-category record
+   is one ordinary ingredient row above the member list, in the slot the Legumes
+   actions use, with the member rows' own metrics and typography; a small caps
+   label then marks the members as a partial list. */
+.group-whole { display: grid; gap: 12px; margin-block: 4px 2px; }
+.group-whole-row {
+  --ingredient-check: var(--paper);
+  --ingredient-checkmark: var(--ink);
+  border-radius: 14px;
+  background: #211b16;
+  color: var(--paper);
+  overflow: hidden;
+}
 @media (max-width: 599px) {
   #legumes-dialog {
     width: 100%;
@@ -631,19 +794,76 @@ header:has(#header-search.is-open) > :is(#edit, span) {
   }
   .legumes-panel { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 }
-
-#clear-selection {
-  justify-self: end;
-  padding: 4px 2px;
-  min-height: 44px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: #e3c4a8;
-  font-size: .86rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* Entrance only, played each time showModal() renders the dialog: the desktop
+   modal rises a few pixels into its usual place, the mobile sheet slides up from
+   below the viewport edge. Closing stays instant, so focus return is unchanged. */
+@media (prefers-reduced-motion: no-preference) {
+  #legumes-dialog[open] { animation: legumes-modal-enter .22s cubic-bezier(.22,.75,.28,1); }
+  #legumes-dialog[open]::backdrop { animation: legumes-backdrop-enter .22s ease-out; }
+  @keyframes legumes-modal-enter {
+    from { opacity: 0; translate: 0 14px; }
+  }
+  @keyframes legumes-sheet-enter {
+    from { translate: 0 100%; }
+  }
+  @keyframes legumes-backdrop-enter {
+    from { opacity: 0; }
+  }
 }
+@media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
+  #legumes-dialog[open] { animation: legumes-sheet-enter .34s cubic-bezier(.22,.75,.28,1); }
+  #legumes-dialog[open]::backdrop { animation-duration: .34s; }
+}
+
+/* Selection menu: a quiet ellipsis beside the header search, the same place at
+   every width. It sits before the search shell in the markup, so the opening
+   search simply covers it; the popup is lifted above the page while open. */
+#selection-menu {
+  position: absolute;
+  inset-inline-end: 52px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  letter-spacing: normal;
+}
+#selection-menu:has(#selection-menu-button[aria-expanded="true"]) { z-index: 5; }
+#selection-menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #c9b9a7;
+  transition: color .15s ease, background-color .15s ease;
+}
+#selection-menu-button svg { width: 22px; height: 22px; fill: currentColor; }
+#selection-menu-button:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--paper); }
+#selection-menu-button[aria-expanded="true"] { background: #e3bb8222; }
+#selection-menu-button:focus-visible { outline-offset: -3px; }
+#selection-menu-list {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 6px);
+  padding: 5px;
+  border: 1px solid #e3bb8260;
+  border-radius: 14px;
+  background: #29221d;
+  box-shadow: 0 10px 28px #0008;
+}
+#clear-selection {
+  display: block;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--paper);
+  font-size: .92rem;
+  white-space: nowrap;
+  text-align: start;
+}
+#clear-selection:is(:hover, :focus-visible) { background: #e3bb8222; }
+#clear-selection:focus-visible { outline-offset: -3px; }
 #clear-selection-dialog {
   width: min(390px, calc(100% - 32px));
   padding: 0;
@@ -665,4 +885,273 @@ header:has(#header-search.is-open) > :is(#edit, span) {
 }
 #confirm-clear-selection { background: #913e37; color: #fff; border-color: transparent; }
 
+#untranslated-dialog {
+  width: min(390px, calc(100% - 32px));
+  max-height: min(520px, 82dvh);
+  padding: 0;
+  border: 1px solid #e3bb8260;
+  border-radius: 22px;
+  background: #29221d;
+  color: var(--paper);
+  overflow: hidden;
+}
+#untranslated-dialog::backdrop { background: #100c09aa; }
+.untranslated-panel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0;
+  max-height: min(520px, 82dvh);
+  padding: 20px;
+}
+/* Hierarchy: serif title as on the card, a quieter explanatory line tied closely
+   to it, then the names as the visual centre, then the actions set apart. */
+.untranslated-panel h2 {
+  margin: 0;
+  font: 400 1.24rem/1.24 Georgia, serif;
+  letter-spacing: -.012em;
+  text-wrap: balance;
+}
+#untranslated-text {
+  margin: 8px 0 0;
+  color: #cfb9a2;
+  font-size: .88rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+#untranslated-items {
+  min-height: 46px;
+  margin: 16px 0 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 3px 14px;
+  border: 1px solid #e3bb8226;
+  border-radius: 14px;
+  background: #211b16;
+}
+/* Names are set like the card's ingredient rows (serif, regular weight), since
+   this is a preview of exactly what the card will print. */
+#untranslated-items li {
+  padding: 10px 0;
+  border-top: 0;
+  font: 400 1.08rem/1.28 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+#untranslated-items li + li { border-top: 1px solid #e3bb8226; }
+/* Actions span the content width: Cancel hugs its label, the confirm button takes
+   the rest. Same-line buttons stretch to one height; when both no longer fit
+   (narrow viewport, longer Italian copy) the confirm wraps to a full-width row. */
+.untranslated-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.untranslated-actions button {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  border: 1px solid #e3bb8260;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  padding: 9px 16px;
+  font-size: .95rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+/* Cancel stays a quiet outline; the confirm carries the app's primary fill. Its
+   border is kept (same colour as the fill) so the edge survives forced colours. */
+#cancel-untranslated { flex: 0 1 auto; padding-inline: 20px; color: #e8d3bb; font-weight: 500; }
+#confirm-untranslated {
+  flex: 1 1 auto;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 650;
+}
+@media (hover: hover) {
+  #cancel-untranslated:hover { border-color: #e3bb82a0; color: var(--paper); }
+  #confirm-untranslated:hover { border-color: #a34413; background: #a34413; }
+}
+/* Single-column layout: the dialog's border box sits on the same gutter as the
+   ingredient list behind it (main: max-width 540px, padding clamp(20px, 5vw, 38px)). */
+@media (max-width: 799px) {
+  #untranslated-dialog {
+    width: calc(min(100%, 540px) - 2 * clamp(20px, 5vw, 38px));
+    max-width: none;
+  }
+}
+
 .legumes-separator { margin-inline: .36em; opacity: .52; font-weight: 400; }
+
+/* Legumes catalogue row: left button opens the group, right checkbox toggles it.
+   Padding, gap and min-height mirror the ordinary label rows. */
+.results .legumes-row {
+  display: flex;
+  align-items: stretch;
+  transition: background-color .18s ease;
+}
+.results .legumes-row:has(input:checked) { background: #eddbc0; }
+.results .legumes-open {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 62px;
+  padding: 7px 0 7px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+}
+.results .legumes-open:focus-visible { outline-offset: -3px; }
+.results .legumes-toggle { flex: none; background: transparent; }
+.legumes-chevron { margin-inline-start: .42em; opacity: .5; font-weight: 400; }
+
+/* Legumes dialog: peanut, soy and lupin sit in their own footer under the group
+   list, past a divider and a small caps label. They are pill toggles with no
+   artwork or checkbox, so they do not read as three more rows of the list, and
+   they are at the far end of the panel from "Select all" / "Clear all". */
+.legumes-outside {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid #e3bb8238;
+}
+.legumes-scope {
+  margin: 0;
+  color: #f2bd8f;
+  font: 650 .69rem/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.legumes-outside-items { display: flex; flex-wrap: wrap; gap: 8px; }
+#legumes-dialog .legumes-outside-items button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding-inline: 12px 15px;
+  font-size: .95rem;
+  transition: background-color .18s ease, color .18s ease;
+}
+#legumes-dialog .legumes-outside-items button[aria-pressed="true"] {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+.legumes-outside-mark { flex: none; inline-size: .9em; text-align: center; color: #ef945a; font-weight: 600; }
+[aria-pressed="true"] > .legumes-outside-mark { color: inherit; }
+
+/* Card text side: the kitchen request sits right under the heading, above the
+   ingredient list, as its own warm panel: a deeper tint of the paper with ink
+   text, so it reads as separate without the weight of a solid dark slab. Height
+   follows the text. The border keeps its edge visible in forced-colors mode. */
+.kitchen-request {
+  /* The 44px heading row carries its own slack, so 6px reads as ~14px. */
+  margin-top: 6px;
+  /* One 12px inset all round (the prose's leading supplies the rest).
+     Held in properties so the disclosure button can reach the panel's edges. */
+  --request-pad-top: 11px;
+  --request-pad-inline: 12px;
+  --request-pad-bottom: 10px;
+  padding: var(--request-pad-top) var(--request-pad-inline) var(--request-pad-bottom);
+  border: 1px solid #b74e1733;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  border-radius: 14px;
+  background: #f2d6bc;
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  color: var(--ink);
+}
+/* Label row: the label and one thin chevron at the far edge, on the same 12px
+   inset. The row is the disclosure button for the request prose; the SVG is
+   aria-hidden, so the button and the group are named by #request-label alone.
+   Negative margins take the button out to the panel's edges, so the whole top
+   band is the target while the row keeps its place. */
+.kitchen-request-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: calc(100% + 2 * var(--request-pad-inline));
+  min-height: 0;
+  margin: calc(-1 * var(--request-pad-top)) calc(-1 * var(--request-pad-inline)) 0;
+  padding: var(--request-pad-top) var(--request-pad-inline) 4px;
+  position: relative;
+  border: 0;
+  border-radius: 13px 13px 0 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  color: #793816;
+  color: color-mix(in srgb, var(--accent) 55%, var(--ink));
+  -webkit-tap-highlight-color: transparent;
+}
+/* Open: the row stays visually tight, and the target still reaches 44px. */
+.kitchen-request-head[aria-expanded="true"]::after { content: ""; position: absolute; inset: 0 0 auto; height: 44px; }
+/* Collapsed: the button is the whole panel, at the full 44px target height. */
+.kitchen-request-head[aria-expanded="false"] {
+  min-height: 44px;
+  margin-bottom: calc(-1 * var(--request-pad-bottom));
+  padding-bottom: var(--request-pad-bottom);
+  border-radius: 13px;
+}
+/* The page's pale focus ring is drawn for dark surfaces; on the paper panel the
+   accent reads clearly, kept inside the panel's own rounded edge. */
+.kitchen-request-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+/* One thin chevron, centred in a 16px frame that ends on the panel's inset:
+   down while the prose is open, pointing right when it is folded. */
+.kitchen-request-chevron {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: auto;
+  opacity: .75;
+}
+[aria-expanded="false"] > .kitchen-request-chevron { rotate: -90deg; }
+.kitchen-request-head:is(:hover, :focus-visible) > .kitchen-request-chevron { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .kitchen-request-chevron { transition: rotate .18s ease, opacity .18s ease; }
+}
+/* Label and body share the sans; the label's weight and tint are the
+   separation, so no rule or caps are needed. */
+.kitchen-request-label {
+  min-inline-size: 0;
+  font: 600 .8125rem/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+}
+/* Request prose in the interface sans: regular weight, a moderate size and a
+   calm leading, so the panel stays short and the ingredient names keep the serif. */
+#request {
+  margin: 0;
+  font: 400 .9375rem/1.42 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+/* 3px + the row's own 9px block padding = 12px to the first ingredient; the
+   fold's room below comes from the face's padding alone. */
+.back #ingredients { margin: 3px 0 0; }
+/* Compact rows carry 4px of padding, so the list makes up the difference. */
+.back #ingredients:has(> li:nth-child(6)) { margin-top: 8px; }
+/* Narrow phones: the measure is ~200px, so tighten the inset and step the prose
+   down a notch to keep a workable line length. */
+@media (max-width: 359px) {
+  .kitchen-request { --request-pad-top: 10px; --request-pad-bottom: 9px; }
+  .back { padding-inline: 16px; }
+  #request { font-size: .9rem; }
+}
+
+/* Long chef card (six or more rows): compact rows so the list scans in one pass.
+   Still one full-width row per ingredient at every width; the card's content box
+   tops out near 410px, where two columns would break names mid-word. List margins,
+   card padding, order, names and dividers are untouched; only row density changes. */
+#ingredients:has(> li:nth-child(6)) > li {
+  gap: 11px;
+  padding-block: 4px;
+  font-size: clamp(1.2rem, 4.9vw, 1.42rem);
+  line-height: 1.16;
+}
+#ingredients:has(> li:nth-child(6)) .ingredient-art {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+}
+#ingredients:has(> li:nth-child(6)) small { margin-top: 2px; }
