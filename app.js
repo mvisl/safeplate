@@ -254,6 +254,7 @@
   // else the nearest control.
   let legumesOpener = "chip";
   function openGroup(panel, opener) {
+    cancelVoice();
     activePanel = panel;
     legumesOpener = opener;
     buildPanel(panel);
@@ -557,7 +558,10 @@
     node.append(characters.slice(cursor).join(""));
   }
 
-  function renderResults() {
+  let voiceNutSection = false;
+  function renderResults({ treeNutScope = voiceNutSection } = {}) {
+    voiceNutSection = treeNutScope;
+    byId("results").toggleAttribute("data-voice-nut-section", treeNutScope);
     const query = searchKey(byId("search").textContent);
     const groupSearch = legumeNames.includes(query);
     const aliasHit = aliasIndex.get(query);
@@ -599,101 +603,106 @@
       li.append(label);
       return li;
     });
-    byId("results").replaceChildren(...list.map((item) => {
-      const li = el("li"), label = el("label"), text = el("span"), check = el("input");
-      const name = catalogName(item);
-      highlightMatch(text, name, query);
-      const isGroup = item === legumeGroup;
-      // Rows that open a panel: Legumes, and the three whole-category records.
-      const panel = isGroup ? legumesPanel : categoryPanels.get(item.id);
-      const category = known.get(item.category);
-      const group = category ? catalogName(category) : "";
-      const alternate = item[catalogLanguage === "en" ? "it" : "en"];
-      const alternateMatches = query && !fold(name).includes(query) && !fold(group).includes(query) && fold(alternate).includes(query);
-      // A row found only through an alias shows that alias, so the match is explained.
-      const aliasMatches = aliasHit?.id === item.id && !fold(name).includes(query);
-      const detail = aliasMatches ? aliasHit.label : alternateMatches ? alternate : group;
-      if (panel || detail) {
-        const subtitle = el("small");
-        if (panel) {
-          if (isGroup) {
-            const exclusions = catalogLanguage === "it" ? "senza arachidi, soia e lupini" : "no peanut, soy or lupin";
-            subtitle.append(legumeSelectedLabel(), groupSeparator(), exclusions);
-          } else {
-            // Any alias or other-language match first, then what is selected.
-            if (detail) {
-              highlightMatch(subtitle, detail, query);
-              subtitle.append(groupSeparator());
-            }
-            subtitle.append(categoryScope(panel, categoryCopy.either));
-          }
-          const chevron = el("span", "›");
-          chevron.className = "legumes-chevron";
-          chevron.setAttribute("aria-hidden", "true");
-          text.append(chevron);
-        } else {
-          highlightMatch(subtitle, detail, query);
-        }
-        text.append(subtitle);
-      }
-      check.type = "checkbox";
-      check.dataset.ingredient = item.id;
-      function updateCheckbox() {
-        if (isGroup) {
-          const count = state.ids.filter((id) => legumeIDs.has(id)).length;
-          check.checked = count === legumeIDs.size;
-          check.indeterminate = count > 0 && !check.checked;
-        } else {
-          check.checked = state.ids.includes(item.id);
-        }
-      }
-      updateCheckbox();
-      check.onchange = () => {
-        if (isGroup) {
-          setLegumes(check.checked);
-        } else {
-          state.ids = check.checked ? [...state.ids, item.id] : state.ids.filter((id) => id !== item.id);
-        }
-        persist();
-        // Rows whose subtitle (or a visible parent's subtitle) counts the selection.
-        if (panel || legumeIDs.has(item.id) || categoryPanels.has(item.category)) {
-          renderResults();
-          byId("results").querySelector(`input[data-ingredient="${item.id}"]`)?.focus({preventScroll: true});
-        }
-        updateSelection(!isGroup && check.checked ? item.id : undefined);
-      };
-      if (panel) {
-        // Two sibling controls: the left button only opens the dialog, the right
-        // checkbox only toggles the members (Legumes) or the one whole-category
-        // record (Tree nuts, Crustaceans, Molluscs). Neither is nested in the other.
-        const row = el("div"), open = el("button");
-        row.className = "legumes-row";
-        row.lang = catalogLanguage;
-        open.type = "button";
-        if (isGroup) open.id = "legumes-open";
-        open.dataset.groupOpen = panel.id;
-        open.className = "legumes-open";
-        open.setAttribute("aria-haspopup", "dialog");
-        open.setAttribute("aria-controls", "legumes-dialog");
-        open.onclick = () => openGroup(panel, "row");
-        open.append(ingredientArt(item), text);
-        label.className = "legumes-toggle";
-        check.setAttribute("aria-label", isGroup ? legumeCopy.toggle : `${name}, ${categoryCopy.whole}`);
-        label.append(check);
-        row.append(open, label);
-        li.append(row);
-        return li;
-      }
-      label.append(ingredientArt(item), text, check);
-      li.append(label);
-      return li;
-    }), ...customRows);
+    byId("results").replaceChildren(...list.map((item) => catalogueRow(item, query, aliasHit)), ...customRows);
     if (!list.length && !customRows.length) {
       const message = el("li", "No matching ingredients.");
       message.className = "empty-results";
       byId("results").append(message);
     }
     byId("results").append(customRow);
+    if (treeNutScope) expandVoiceNutRows();
+  }
+  function catalogueRow(item, query = "", aliasHit = null) {
+    const li = el("li"), label = el("label"), text = el("span"), check = el("input");
+    const name = catalogName(item);
+    highlightMatch(text, name, query);
+    const isGroup = item === legumeGroup;
+    // Rows that open a panel: Legumes, and the three whole-category records.
+    const panel = isGroup ? legumesPanel : categoryPanels.get(item.id);
+    const category = known.get(item.category);
+    const group = category ? catalogName(category) : "";
+    const alternate = item[catalogLanguage === "en" ? "it" : "en"];
+    const alternateMatches = query && !fold(name).includes(query) && !fold(group).includes(query) && fold(alternate).includes(query);
+    // A row found only through an alias shows that alias, so the match is explained.
+    const aliasMatches = aliasHit?.id === item.id && !fold(name).includes(query);
+    const detail = aliasMatches ? aliasHit.label : alternateMatches ? alternate : group;
+    if (panel || detail) {
+      const subtitle = el("small");
+      if (panel) {
+        if (isGroup) {
+          const exclusions = catalogLanguage === "it" ? "senza arachidi, soia e lupini" : "no peanut, soy or lupin";
+          subtitle.append(legumeSelectedLabel(), groupSeparator(), exclusions);
+        } else {
+          // Any alias or other-language match first, then what is selected.
+          if (detail) {
+            highlightMatch(subtitle, detail, query);
+            subtitle.append(groupSeparator());
+          }
+          const scope = el("span", categoryScope(panel, categoryCopy.either));
+          scope.dataset.categorySelection = panel.id;
+          subtitle.append(scope);
+        }
+        const chevron = el("span", "›");
+        chevron.className = "legumes-chevron";
+        chevron.setAttribute("aria-hidden", "true");
+        text.append(chevron);
+      } else {
+        highlightMatch(subtitle, detail, query);
+      }
+      text.append(subtitle);
+    }
+    check.type = "checkbox";
+    check.dataset.ingredient = item.id;
+    function updateCheckbox() {
+      if (isGroup) {
+        const count = state.ids.filter((id) => legumeIDs.has(id)).length;
+        check.checked = count === legumeIDs.size;
+        check.indeterminate = count > 0 && !check.checked;
+      } else {
+        check.checked = state.ids.includes(item.id);
+      }
+    }
+    updateCheckbox();
+    check.onchange = () => {
+      if (isGroup) {
+        setLegumes(check.checked);
+      } else {
+        state.ids = check.checked ? [...state.ids, item.id] : state.ids.filter((id) => id !== item.id);
+      }
+      persist();
+      // Rows whose subtitle (or a visible parent's subtitle) counts the selection.
+      if (panel || legumeIDs.has(item.id) || categoryPanels.has(item.category)) {
+        renderResults();
+        byId("results").querySelector(`input[data-ingredient="${item.id}"]`)?.focus({preventScroll: true});
+      }
+      updateSelection(!isGroup && check.checked ? item.id : undefined);
+    };
+    if (panel) {
+      // Two sibling controls: the left button only opens the dialog, the right
+      // checkbox only toggles the members (Legumes) or the one whole-category
+      // record (Tree nuts, Crustaceans, Molluscs). Neither is nested in the other.
+      const row = el("div"), open = el("button");
+      row.className = "legumes-row";
+      row.lang = catalogLanguage;
+      open.type = "button";
+      if (isGroup) open.id = "legumes-open";
+      open.dataset.groupOpen = panel.id;
+      open.className = "legumes-open";
+      open.setAttribute("aria-haspopup", "dialog");
+      open.setAttribute("aria-controls", "legumes-dialog");
+      open.onclick = () => openGroup(panel, "row");
+      open.append(ingredientArt(item), text);
+      label.className = "legumes-toggle";
+      check.setAttribute("aria-label", isGroup ? legumeCopy.toggle : `${name}, ${categoryCopy.whole}`);
+      label.append(check);
+      row.append(open, label);
+      li.append(row);
+      return li;
+    }
+    label.append(ingredientArt(item), text, check);
+    li.append(label);
+    return li;
+
   }
   function drawQR(payload) {
     const canvas = byId("qr");
@@ -952,6 +961,7 @@
   }
 
   function openCard(animate = false) {
+    cancelVoice();
     if (!hasItems()) return;
     requestApproval(state.language, () => revealCard(animate));
   }
@@ -1006,7 +1016,7 @@
     const empty = !searchField.textContent.trim();
     searchField.dataset.empty = String(empty);
     byId("setup").classList.toggle("is-filtering", !empty);
-    renderResults();
+    renderResults({ treeNutScope: false });
     // Search stays reachable mid-list; a new query starts from its first match.
     if (!empty && window.scrollY > 0) window.scrollTo(0, 0);
   }
@@ -1038,6 +1048,7 @@
     toggleSearch(false);
   });
   function toggleSearch(open, restoreFocus = true) {
+    if (!open) { cancelVoice(); resetVoiceHint(); }
     searchShell.classList.toggle("is-open", open);
     searchPanel.inert = !open;
     searchToggle.setAttribute("aria-expanded", String(open));
@@ -1051,14 +1062,23 @@
       if (restoreFocus) searchToggle.focus({preventScroll: true});
     }
   }
-  searchField.addEventListener("input", updateSearch);
+  searchField.addEventListener("input", () => { cancelVoice(); resetVoiceHint(); updateSearch(); });
   searchPanel.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
       toggleSearch(false);
     }
   });
-  searchToggle.onclick = () => toggleSearch(true);
+  // The text field may match :focus-visible even after a touch. Transfer the
+  // keyboard cue only for keyboard/non-pointer activation or actual Tab.
+  searchShell.addEventListener("pointerdown", () => { delete searchShell.dataset.keyboardFocus; });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") searchShell.dataset.keyboardFocus = "";
+  }, true);
+  searchToggle.onclick = (event) => {
+    searchShell.toggleAttribute("data-keyboard-focus", event.detail === 0);
+    toggleSearch(true);
+  };
   byId("close-search").onclick = () => toggleSearch(false);
   searchField.parentElement.addEventListener("click", (event) => {
     if (event.target !== searchField && !event.target.closest("button")) {
@@ -1200,21 +1220,617 @@
   }
   // Focuses a list row without moving the page, then scrolls only if the row is
   // outside the area left visible between the sticky header and footer.
-  function revealRow(check) {
-    if (!check) return false;
-    check.focus({preventScroll: true});
-    const row = check.closest("li"), rect = row.getBoundingClientRect();
+  function rowViewport(row) {
+    const rect = row.getBoundingClientRect();
     const footer = document.querySelector(".footer").getBoundingClientRect();
     const button = byId("show").getBoundingClientRect();
     const top = Math.max(0, pageHeader.getBoundingClientRect().bottom);
     // The footer box spans the viewport; only the button itself can cover a row.
     const coversRow = button.left < rect.right && button.right > rect.left;
     const bottom = coversRow ? Math.min(window.innerHeight, footer.top) : window.innerHeight;
-    if (rect.top < top || rect.bottom > bottom) {
+    return { rect, top, bottom };
+  }
+  function rowInView(row) {
+    const { rect, top, bottom } = rowViewport(row);
+    return rect.top >= top && rect.bottom <= bottom;
+  }
+  function revealRow(check, { focus = true } = {}) {
+    if (!check) return false;
+    if (focus) check.focus({preventScroll: true});
+    const row = check.closest("li");
+    if (!rowInView(row)) {
       row.scrollIntoView({ block: "center", behavior: motionAllowed() ? "smooth" : "auto" });
     }
     return true;
   }
+  // Voice is an alternate way to activate the same catalogue checkboxes.
+  // It never rewrites the search query or creates another kind of selection.
+  const voiceMic = byId("voice-mic");
+  const voiceStatus = byId("voice-status");
+  const voiceLocale = ({ it: "it-IT", ru: "ru-RU" })[navigator.language.toLowerCase().split("-")[0]] ?? "en-US";
+  const voiceCopy = voiceLocale === "it-IT"
+    ? { start: "Pronuncia un ingrediente", stop: "Interrompi ascolto" }
+    : voiceLocale === "ru-RU"
+      ? { start: "Назовите ингредиент", stop: "Остановить прослушивание" }
+      : { start: "Speak an ingredient", stop: "Stop listening" };
+  const voiceHelp = {
+    "en-US": {
+      unavailable: ["Type to search", "Offline voice is unavailable in this browser. You can type to search."],
+      offer: ["Tap to install voice", "Tap the microphone again to download the browser’s offline voice pack. No recordings are uploaded."],
+      downloading: ["Downloading voice", "The browser is downloading its offline voice pack. You can still type to search."],
+      ready: ["Tap mic to speak", "Offline voice is ready. Tap the microphone to speak."],
+      denied: ["Allow microphone", "Allow microphone access for SafePlate in your browser, or type to search."],
+      waiting: ["Waiting for mic", "Allow microphone access if your browser asks. You can also type to search."],
+      nothing: ["No change. Try again", "Nothing changed. Try saying the ingredient again, or type to search."],
+    },
+    "it-IT": {
+      unavailable: ["Cerca scrivendo", "La voce offline non è disponibile in questo browser. Puoi cercare scrivendo."],
+      offer: ["Tocca per scaricare", "Tocca di nuovo il microfono per scaricare il pacchetto vocale offline del browser. Nessuna registrazione viene inviata."],
+      downloading: ["Download della voce", "Il browser sta scaricando il pacchetto vocale offline. Puoi cercare scrivendo."],
+      ready: ["Tocca per parlare", "La voce offline è pronta. Tocca il microfono per parlare."],
+      denied: ["Attiva il microfono", "Consenti l’accesso al microfono per SafePlate nel browser, oppure cerca scrivendo."],
+      waiting: ["Attendo il microfono", "Consenti l’accesso al microfono se il browser lo chiede. Puoi anche cercare scrivendo."],
+      nothing: ["Riprova. Nessuna modifica", "Nessuna modifica. Prova a ripetere l’ingrediente oppure cerca scrivendo."],
+    },
+    "ru-RU": {
+      unavailable: ["Введите название", "В этом браузере голосовой ввод без сети недоступен. Введите название для поиска."],
+      offer: ["Нажмите для загрузки", "Нажмите микрофон ещё раз, чтобы скачать языковой пакет браузера. Записи никуда не отправляются."],
+      downloading: ["Загружается язык", "Браузер загружает языковой пакет. Пока можно искать по названию."],
+      ready: ["Нажмите и говорите", "Голосовой ввод без сети готов. Нажмите микрофон и говорите."],
+      denied: ["Разрешите микрофон", "Разрешите SafePlate доступ к микрофону в браузере или введите название."],
+      waiting: ["Ожидаю микрофон", "Разрешите микрофон, если браузер попросит. Можно также ввести название."],
+      nothing: ["Без изменений. Повторите", "Ничего не изменилось. Назовите ингредиент ещё раз или введите название."],
+    },
+  }[voiceLocale];
+  voiceStatus.lang = voiceLocale;
+  voiceMic.setAttribute("aria-label", voiceCopy.start);
+  const parseVoice = SafePlateVoice.createParser(catalog);
+  const markVoice = SafePlateVoice.createTermMarker(catalog, voiceLocale);
+  const voiceStrip = byId("voice-transcript");
+  const voiceWords = byId("voice-transcript-words");
+  const floatingVoice = el("ul");
+  floatingVoice.id = "voice-projection";
+  floatingVoice.className = "results";
+  floatingVoice.hidden = true;
+  floatingVoice.inert = true;
+  floatingVoice.setAttribute("aria-hidden", "true");
+  document.body.append(floatingVoice);
+  let voiceRun = null;
+  let voicePackOffered = false;
+  let voiceHintTimer;
+  function clearVoiceStrip() {
+    clearTimeout(voiceHintTimer);
+    voiceStrip.hidden = true;
+    voiceStrip.removeAttribute("data-overflow");
+    voiceStrip.removeAttribute("data-voice-hint");
+    voiceWords.replaceChildren();
+    voiceMic.removeAttribute("title");
+  }
+  function resetVoiceHint() {
+    voicePackOffered = false;
+    if (voiceStrip.hasAttribute("data-voice-hint")) clearVoiceStrip();
+    voiceStatus.textContent = "";
+  }
+  function showVoiceHint(key) {
+    if (searchPanel.inert) return;
+    const [brief, detail] = voiceHelp[key];
+    voiceStatus.textContent = detail;
+    voiceMic.title = detail;
+    // Keep setup messages off an existing typed query. A failed attempt
+    // briefly explains itself in the same slot without altering that query.
+    const typed = Boolean(searchField.textContent.trim());
+    if (typed && key !== "nothing") return;
+    voiceStrip.setAttribute("data-voice-hint", "");
+    voiceStrip.removeAttribute("data-overflow");
+    voiceWords.textContent = brief;
+    voiceStrip.hidden = false;
+    clearTimeout(voiceHintTimer);
+    if (typed) voiceHintTimer = setTimeout(clearVoiceStrip, 3200);
+  }
+  function showVoiceTranscript(transcript, confident) {
+    const text = transcript.trim().replace(/[.…]+$/u, "").slice(-320);
+    if (!text) return;
+    const parts = confident ? markVoice(text) : [{ text }];
+    voiceStrip.removeAttribute("data-voice-hint");
+    voiceWords.replaceChildren(...parts.map((part) =>
+      part.id ? el("mark", part.text) : document.createTextNode(part.text)));
+    voiceStrip.hidden = false;
+    voiceWords.scrollLeft = voiceWords.scrollWidth;
+    voiceStrip.toggleAttribute("data-overflow", voiceWords.scrollWidth > voiceWords.clientWidth);
+  }
+  function placeVoiceProjection() {
+    if (floatingVoice.hidden) return;
+    const rect = byId("results").getBoundingClientRect();
+    floatingVoice.style.left = rect.left + "px";
+    floatingVoice.style.width = rect.width + "px";
+    floatingVoice.style.top = Math.max(12, pageHeader.getBoundingClientRect().bottom + 12) + "px";
+  }
+  window.addEventListener("scroll", placeVoiceProjection, { passive: true });
+  window.addEventListener("resize", placeVoiceProjection);
+  const projectionGround = "0 2px 6px #38241915";
+  const projectionRaised = "0 16px 32px #38241965";
+  const projectMotion = "cubic-bezier(.23,.70,.28,1)";
+  function showVoiceRow(run, id) {
+    let row = run.overlay.get(id);
+    if (!row) {
+      row = catalogueRow(known.get(id));
+      row.dataset.voiceProjection = id;
+      row.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+      run.overlay.set(id, row);
+      floatingVoice.append(row);
+    }
+    floatingVoice.hidden = false;
+    placeVoiceProjection();
+    return row;
+  }
+  function projectionRemove(row) {
+    row.remove();
+    floatingVoice.hidden = !floatingVoice.hasChildNodes();
+  }
+  function projectionHome(id) {
+    const home = resultCheckbox(known.get(id))?.closest("li");
+    return home && rowInView(home) ? home.getBoundingClientRect() : null;
+  }
+  function projectionTransform(from, to) {
+    const scale = Math.max(.94, Math.min(1, from.width / Math.max(1, to.width)));
+    return "translate(" + (from.left + from.width / 2 - to.left - to.width / 2) + "px," +
+      (from.top + from.height / 2 - to.top - to.height / 2) + "px) scale(" + scale + ")";
+  }
+  function arrangeVoiceProjection(wanted) {
+    const rows = [...wanted].filter((row) => row.dataset.voiceProjection);
+    let y = 0;
+    for (const [index, row] of rows.entries()) {
+      const previous = row.dataset.voicePositioned ? row.getBoundingClientRect() : null;
+      const opacity = previous ? getComputedStyle(row).opacity : ".08";
+      const shadow = previous ? getComputedStyle(row).boxShadow : projectionGround;
+      const moved = Math.abs((parseFloat(row.style.top) || 0) - y) > .1;
+      const first = !previous;
+      if (first || moved) row.getAnimations().forEach((animation) => animation.cancel());
+      row.style.top = y + "px";
+      row.dataset.voicePositioned = "";
+      y += row.offsetHeight + 9;
+      if ((!first && !moved) || !motionAllowed()) continue;
+      const seated = row.getBoundingClientRect();
+      const source = previous ?? projectionHome(row.dataset.voiceProjection);
+      // FLIP when the original is actually in the viewport. For a collapsed
+      // or offscreen item, rise from just below the stable projection slot.
+      const transform = source ? projectionTransform(source, seated) : "translateY(22px) scale(.965)";
+      row.animate([
+        { transform, opacity, boxShadow: shadow },
+        { transform: "translateY(0) scale(1)", opacity: 1, boxShadow: projectionRaised },
+      ], { duration: source && Math.abs(source.top - seated.top) > 95 ? 260 : 240,
+        delay: first ? Math.min(index * 38, 85) : 0, easing: projectMotion, fill: "backwards" });
+    }
+    if (rows.length) floatingVoice.style.blockSize = Math.max(0, y - 9) + "px";
+  }
+  function returnVoiceRow(run, id, row, landing = true) {
+    if (run.overlay.get(id) !== row) return;
+    run.overlay.delete(id);
+    if (!motionAllowed()) return projectionRemove(row);
+    row.dataset.voiceRetiring = "";
+    const style = getComputedStyle(row);
+    const from = { transform: style.transform, opacity: style.opacity, boxShadow: style.boxShadow };
+    row.getAnimations().forEach((animation) => animation.cancel());
+    const seated = row.getBoundingClientRect();
+    const home = landing ? projectionHome(id) : null;
+    const transform = home ? projectionTransform(home, seated)
+      : landing ? "translateY(18px) scale(.97)" : "translateY(-6px) scale(.985)";
+    // Preserve the fractional current transform before retiring, even when
+    // ASR revises during the entrance. The old layer is out of flow.
+    const exit = row.animate([
+      from,
+      { transform, opacity: 0, boxShadow: projectionGround },
+    ], { duration: landing ? 265 : 190, easing: projectMotion, fill: "forwards" });
+    exit.onfinish = () => projectionRemove(row);
+  }
+  function discardVoiceProjection(run) {
+    run.overlay.clear();
+    floatingVoice.replaceChildren();
+    floatingVoice.hidden = true;
+  }
+  function micIdle() {
+    delete voiceMic.dataset.voiceState;
+    clearVoiceStrip();
+    voiceMic.setAttribute("aria-pressed", "false");
+    voiceMic.setAttribute("aria-label", voiceCopy.start);
+  }
+  function removeVoiceLift(row, motion = motionAllowed()) {
+    if (motion) row.classList.add("voice-settle");
+    row.classList.remove("voice-lift", "voice-preview");
+    if (motion) setTimeout(() => row.classList.remove("voice-settle"), 280);
+  }
+  function stopVoice(run) {
+    if (voiceRun !== run) return;
+    voiceRun = null;
+    run.capture?.cancel();
+    run.timers.forEach(clearTimeout);
+    run.rows.forEach((row) => removeVoiceLift(row));
+    run.preview.forEach((_, row) => removeVoiceLift(row));
+    discardVoiceProjection(run);
+    if (run.nutScroll) cancelAnimationFrame(run.nutScroll.frame);
+    if (run.nutOrigin && !run.keepNutSection) {
+      run.nutInserted?.forEach((row) => row.remove());
+      voiceNutSection = run.nutOrigin.open;
+      byId("results").toggleAttribute("data-voice-nut-section", voiceNutSection);
+      window.scrollTo({ top: run.nutOrigin.y, behavior: "instant" });
+    }
+    micIdle();
+  }
+  function cancelVoice() { if (voiceRun) stopVoice(voiceRun); }
+  function voiceLater(run, callback, delay) {
+    run.timers.push(setTimeout(() => { if (voiceRun === run) callback(); }, delay));
+  }
+  function rejectVoice(run) {
+    if (voiceRun !== run) return;
+    stopVoice(run);
+    showVoiceHint("nothing");
+  }
+
+  function voiceEntries(result) {
+    if (!result.canApply) return null;
+    const checkedBefore = Boolean(result.remove);
+    const pending = result.ids.filter((id) => state.ids.includes(id) === checkedBefore);
+    const entries = pending.map((id) => [id, resultCheckbox(known.get(id))]);
+    // If the current query hides a target, do not change it behind the user's back.
+    return entries.some(([, check]) => !check || check.checked !== checkedBefore) ? null : entries;
+  }
+  function removeOtherVoicePreviews(run, wanted) {
+    for (const row of run.preview.keys()) {
+      if (wanted.has(row)) continue;
+      removeVoiceLift(row);
+      run.preview.delete(row);
+      const projected = row.dataset.voiceProjection;
+      if (projected) returnVoiceRow(run, projected, row, false);
+    }
+  }
+  function treeNutResult(result) {
+    return result?.categoryScope || (result?.canApply && !result.remove && !searchField.textContent.trim() &&
+      result.ids.length === 1 && known.get(result.ids[0])?.category === "tree-nuts");
+  }
+  function voiceVisual(run, id, check, projected = false) {
+    if (run.overlay.has(id)) return run.overlay.get(id);
+    const original = check?.closest("li");
+    return !projected && original && rowInView(original) ? original : showVoiceRow(run, id);
+  }
+  function wantNativeNutSection(result) {
+    return Boolean(result?.refining || (result?.canApply && treeNutResult(result)));
+  }
+  function voiceNutOrigin(run) {
+    if (!run.nutOrigin) run.nutOrigin = { open: voiceNutSection, y: window.scrollY };
+  }
+  function expandVoiceNutRows() {
+    const panel = categoryPanels.get("tree-nuts");
+    const list = byId("results");
+    const added = [];
+    let group = resultCheckbox(known.get(panel.id))?.closest("li");
+    if (!group) {
+      group = catalogueRow(known.get(panel.id));
+      list.insertBefore(group, byId("custom"));
+      added.push(group);
+    }
+    let last = group;
+    for (const item of panel.members) {
+      // Manual catalogue/search entries keep their existing position and node.
+      if (resultCheckbox(item)) continue;
+      const row = catalogueRow(item);
+      row.dataset.voiceNutMember = "";
+      last.after(row);
+      last = row;
+      added.push(row);
+    }
+    voiceNutSection = true;
+    list.setAttribute("data-voice-nut-section", "");
+    return { group, added };
+  }
+  function scrollVoiceNative(run, destination) {
+    const top = Math.max(0, destination);
+    const origin = window.scrollY;
+    if (Math.abs(top - origin) < 1 || Math.abs((run.nutScroll?.target ?? -1000) - top) < 6) return;
+    if (!motionAllowed()) return window.scrollTo({ top, behavior: "instant" });
+    if (run.nutScroll) cancelAnimationFrame(run.nutScroll.frame);
+    const duration = Math.min(320, 205 + Math.abs(top - origin) * .35);
+    const scroll = { target: top };
+    let lastFrame, elapsed = 0;
+    run.nutScroll = scroll;
+    function frame(now) {
+      if (voiceRun !== run || run.nutScroll !== scroll) return;
+      // Begin on an actual painted frame. A background/suspended or delayed
+      // compositor frame must never fast-forward through the native list.
+      if (lastFrame !== undefined) elapsed += Math.max(0, Math.min(24, now - lastFrame));
+      lastFrame = now;
+      const t = Math.min(1, elapsed / duration);
+      const ease = 1 - (1 - t) ** 2.6;
+      const maximum = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const target = Math.min(top, maximum);
+      const ideal = Math.max(0, Math.min(maximum, origin + (top - origin) * ease));
+      const current = window.scrollY;
+      const step = Math.max(-56, Math.min(56, ideal - current));
+      window.scrollTo({ top: current + step, behavior: "instant" });
+      if (t < 1 || Math.abs(target - window.scrollY) > 1) scroll.frame = requestAnimationFrame(frame);
+      else run.nutScroll = null;
+    }
+    scroll.frame = requestAnimationFrame(frame);
+  }
+  function revealVoiceNativeRows(run, rows) {
+    if (!rows.length) return;
+    const bounds = rows.map(rowViewport);
+    const remaining = run.nutScroll && run.nutScroll.target - window.scrollY;
+    if (remaining && bounds.every(({ rect, top, bottom }) =>
+      rect.top - remaining >= top + 5 && rect.bottom - remaining <= bottom - 5)) return;
+    const lower = Math.max(...bounds.map(({ rect, bottom }) => rect.bottom - bottom + 9));
+    const upper = Math.min(...bounds.map(({ rect, top }) => rect.top - top - 11));
+    const delta = lower <= upper ? Math.min(Math.max(0, lower), upper) : bounds[0].rect.top - bounds[0].top - 12;
+    if (Math.abs(delta) >= 1) scrollVoiceNative(run, window.scrollY + delta);
+  }
+  function previewVoiceNutGroup(run) {
+    voiceNutOrigin(run);
+    const check = resultCheckbox(known.get("tree-nuts"));
+    if (!check) return raiseVoiceEntries(run, [["tree-nuts", null]], true);
+    const row = check.closest("li");
+    removeOtherVoicePreviews(run, new Set([row]));
+    if (run.preview.has(row)) return;
+    revealVoiceNativeRows(run, [row]);
+    row.getBoundingClientRect();
+    run.preview.set(row, performance.now());
+    row.classList.add("voice-preview", "voice-lift");
+    return row;
+  }
+  function openVoiceNativeNuts(run) {
+    if (run.nutSectionReady) return;
+    voiceNutOrigin(run);
+    run.nutSectionReady = true;
+    const { group, added } = expandVoiceNutRows();
+    run.nutInserted = added;
+    if (motionAllowed()) {
+      for (const row of added) {
+        // Fold real native rows open immediately below the same real header.
+        // The rest of the catalogue keeps its existing DOM and geometry.
+        const height = row.getBoundingClientRect().height;
+        row.style.overflow = "hidden";
+        const unfold = row.animate([
+          { opacity: 0, maxHeight: "0px", transform: "translateY(-5px)" },
+          { opacity: 1, maxHeight: height + "px", transform: "none" },
+        ], { duration: 272, easing: "cubic-bezier(.19,.66,.27,1)" });
+        unfold.onfinish = () => { row.style.overflow = ""; };
+      }
+    }
+    if (added.length) {
+      const viewport = rowViewport(group);
+      scrollVoiceNative(run, window.scrollY + viewport.rect.top - viewport.top - 30);
+    }
+  }
+  function raiseNativeNuts(run, ids) {
+    openVoiceNativeNuts(run);
+    const entries = ids.map((id) => [id, resultCheckbox(known.get(id))]);
+    if (entries.some(([, check]) => !check)) return [];
+    const rows = entries.map(([, check]) => check.closest("li"));
+    removeOtherVoicePreviews(run, new Set(rows));
+    // Position and calculate layout now. The ensuing lift class transitions
+    // from the real resting row on the very next compositor frame.
+    if (rows.some((row) => !run.preview.has(row))) revealVoiceNativeRows(run, rows);
+    const started = performance.now();
+    for (const row of rows) {
+      if (run.preview.has(row)) continue;
+      row.getBoundingClientRect();
+      run.preview.set(row, started);
+      row.classList.remove("voice-settle");
+      row.classList.add("voice-preview", "voice-lift");
+    }
+    return entries;
+  }
+  function previewRecognizedVoice(run, transcript, confident, segments) {
+    if (voiceRun !== run || searchPanel.inert || document.hidden || byId("setup").hidden) return;
+    const result = confident ? parseVoice(transcript, voiceLocale, { allowName: true, segments }) : null;
+    showVoiceTranscript(transcript, confident);
+    if (wantNativeNutSection(result)) {
+      raiseNativeNuts(run, result.canApply ? result.ids : result.previewIds ?? []);
+      return;
+    }
+    if (result?.categoryScope && !run.nutSectionReady) {
+      previewVoiceNutGroup(run);
+      return;
+    }
+    raiseVoiceEntries(run, result ? voiceEntries(result) : null);
+  }
+  function raiseVoiceEntries(run, entries, projected = false) {
+    const wanted = new Set((entries ?? []).map(([id, check]) => voiceVisual(run, id, check, projected)));
+    removeOtherVoicePreviews(run, wanted);
+    arrangeVoiceProjection(wanted);
+    const now = performance.now();
+    for (const row of wanted) {
+      if (run.preview.has(row)) continue;
+      run.preview.set(row, now);
+      row.classList.remove("voice-settle");
+      row.classList.add("voice-preview", "voice-lift");
+    }
+    return wanted;
+  }
+  function applyTreeNutRefinement(run, result) {
+    if (!result.canApply) return rejectVoice(run);
+    const entries = raiseNativeNuts(run, result.ids);
+    if (entries.length !== result.ids.length) return rejectVoice(run);
+    const rows = entries.map(([, check]) => check.closest("li"));
+    const move = motionAllowed();
+    const promisedLift = move ? 175 : 30;
+    const delay = Math.max(0, ...rows.map((row) => promisedLift - (performance.now() - run.preview.get(row))));
+    voiceLater(run, () => {
+      if (searchPanel.inert || document.hidden || byId("setup").hidden ||
+        entries.some(([, check]) => !check.isConnected)) return rejectVoice(run);
+      const added = result.ids.filter((id) => !state.ids.includes(id));
+      if (added.length) {
+        // Commit the exact named set once to the genuine native checkboxes.
+        // The draw animation never runs on an already-selected record.
+        state.ids = [...state.ids, ...added];
+        for (const [id, check] of entries) {
+          if (move && added.includes(id)) check.classList.add("voice-check-commit");
+          check.checked = true;
+        }
+        persist();
+        const scope = byId("results").querySelector('[data-category-selection="tree-nuts"]');
+        if (scope) scope.textContent = categoryScope(categoryPanels.get("tree-nuts"), categoryCopy.either);
+        updateSelection();
+      }
+      run.keepNutSection = true;
+      for (const row of rows) row.classList.remove("voice-preview");
+      voiceLater(run, () => {
+        for (const [, check] of entries) check.classList.remove("voice-check-commit");
+        for (const row of rows) {
+          run.preview.delete(row);
+          removeVoiceLift(row, move);
+        }
+        voiceLater(run, () => stopVoice(run), move ? 280 : 0);
+      }, move ? 330 : 220);
+    }, delay);
+  }
+
+  function applyRecognizedVoice(run, transcript, confident, segments) {
+    if (voiceRun !== run || searchPanel.inert || document.hidden || byId("setup").hidden) return rejectVoice(run);
+    clearTimeout(run.listenDeadline);
+    voiceMic.dataset.voiceState = "processing";
+    const result = confident ? parseVoice(transcript, voiceLocale, { allowName: true, segments }) : null;
+    showVoiceTranscript(transcript, confident);
+    if (treeNutResult(result)) return applyTreeNutRefinement(run, result);
+    const entries = result ? voiceEntries(result) : null;
+    if (!entries) return rejectVoice(run);
+    raiseVoiceEntries(run, entries);
+
+    // Wait for the final phrase before checking anything. After that, each
+    // already-raised row can check in order while earlier lift effects settle.
+    let settling = 0, lastChecked = false;
+    const checkedBefore = Boolean(result.remove);
+    function playEntry(index) {
+      if (voiceRun !== run || searchPanel.inert || document.hidden || byId("setup").hidden) return rejectVoice(run);
+      const [id, startingCheck] = entries[index];
+      // Later rows may have been rebuilt by an earlier leaf within a group.
+      const check = startingCheck.isConnected ? startingCheck : resultCheckbox(known.get(id));
+      if (!check || check.checked !== checkedBefore) return rejectVoice(run);
+      const row = voiceVisual(run, id, check);
+      const original = check.closest("li");
+      const move = motionAllowed();
+      const lift = () => {
+        if (!row.isConnected) return rejectVoice(run);
+        const raised = run.preview.get(row);
+        run.preview.delete(row);
+        run.rows.add(row);
+        row.classList.remove("voice-settle");
+        row.classList.add("voice-lift");
+        const liftDuration = move ? 175 : 30;
+        const delay = raised === undefined ? liftDuration : Math.max(0, liftDuration - (performance.now() - raised));
+        voiceLater(run, () => {
+          if (!check.isConnected || check.checked !== checkedBefore) return rejectVoice(run);
+          // Swap the preview for the real native checkbox change in one event.
+          row.classList.remove("voice-preview");
+          if (row !== original) original.classList.add("voice-lift");
+          check.click();
+          if (row !== original) {
+            original.classList.remove("voice-lift");
+            row.querySelector("input").checked = !checkedBefore;
+          }
+          ++settling;
+          voiceLater(run, () => {
+            removeVoiceLift(row, move);
+            returnVoiceRow(run, id, row);
+            run.rows.delete(row);
+            if (--settling === 0 && lastChecked) voiceLater(run, () => stopVoice(run), move ? 280 : 0);
+          }, move ? 365 : 260);
+          if (index + 1 < entries.length) voiceLater(run, () => playEntry(index + 1), move ? 85 : 35);
+          else lastChecked = true;
+        }, delay);
+      };
+      lift();
+    }
+    if (entries.length) playEntry(0);
+    else stopVoice(run);
+  }
+
+  voiceMic.onclick = async () => {
+    if (voiceRun) return cancelVoice();
+    const installsPack = voicePackOffered;
+    resetVoiceHint();
+    const run = { capture: null, timers: [], rows: new Set(), preview: new Map(), overlay: new Map() };
+    voiceRun = run;
+    voiceMic.setAttribute("aria-pressed", "true");
+    voiceMic.setAttribute("aria-label", voiceCopy.stop);
+    const finishSetup = (hint) => {
+      if (voiceRun !== run) return;
+      stopVoice(run);
+      showVoiceHint(hint);
+    };
+    const LocalRecognition = SafePlateVoice.getLocalRecognition();
+    const pack = { langs: [voiceLocale], processLocally: true };
+    try {
+      if (!LocalRecognition) return finishSetup("unavailable");
+      if (installsPack && typeof LocalRecognition.install === "function") {
+        // Explicit second tap only, and call synchronously in that user
+        // gesture. Installing a public browser language pack uses no audio.
+        showVoiceHint("downloading");
+        voiceLater(run, () => finishSetup("downloading"), 90000);
+        const installing = LocalRecognition.install(pack);
+        // Some browser builds report the pack as ready before resolving the
+        // install promise. Treat that same local readiness as sufficient;
+        // either way a fresh explicit tap is still needed to start capture.
+        async function watchPack() {
+          if (voiceRun !== run) return;
+          try {
+            if (await LocalRecognition.available(pack) === "available") return finishSetup("ready");
+          } catch { /* The native installation promise may still resolve. */ }
+          if (voiceRun === run) voiceLater(run, watchPack, 1200);
+        }
+        voiceLater(run, watchPack, 1200);
+        const installed = await installing;
+        return finishSetup(installed ? "ready" : "unavailable");
+      }
+      voiceLater(run, () => { if (!voiceMic.dataset.voiceState) showVoiceHint("waiting"); }, 450);
+      const preflight = setTimeout(() => finishSetup("unavailable"), 8000);
+      run.timers.push(preflight);
+      const available = await LocalRecognition.available(pack);
+      clearTimeout(preflight);
+      if (voiceRun !== run) return;
+      if (available === "downloadable" && typeof LocalRecognition.install === "function") {
+        voicePackOffered = true;
+        return finishSetup("offer");
+      }
+      if (available === "downloading") return finishSetup("downloading");
+      if (available !== "available") return finishSetup("unavailable");
+      clearVoiceStrip();
+      run.capture = SafePlateVoice.listen(LocalRecognition, voiceLocale, {
+        onListening: () => {
+          if (voiceRun === run && voiceMic.dataset.voiceState !== "listening") {
+            if (voiceStrip.hasAttribute("data-voice-hint")) clearVoiceStrip();
+            voiceStatus.textContent = "";
+            voiceMic.dataset.voiceState = "listening";
+          }
+        },
+        onDraft: (text, confident, segments) => previewRecognizedVoice(run, text, confident, segments),
+        onComplete: (text, confident, segments) => applyRecognizedVoice(run, text, confident, segments),
+        onFailure: (reason) => {
+          if (["not-allowed", "service-not-allowed", "audio-capture"].includes(reason)) return finishSetup("denied");
+          if (reason === "timeout" && !voiceMic.dataset.voiceState) return finishSetup("waiting");
+          if (reason === "timeout" || reason === "no-match" || reason === "no-speech") return rejectVoice(run);
+          return finishSetup("unavailable");
+        },
+      });
+      run.capture.start();
+      if (voiceRun !== run) return;
+      run.listenDeadline = setTimeout(() => {
+        if (voiceMic.dataset.voiceState) rejectVoice(run);
+        else finishSetup("waiting");
+      }, 12500);
+      run.timers.push(run.listenDeadline);
+    } catch (error) {
+      return finishSetup(error?.name === "NotAllowedError" ? "denied" : "unavailable");
+    }
+  };
+  byId("results").addEventListener("click", (event) => {
+    if (!event.isTrusted) return;
+    // An explicit tap on a newly unfolded real row belongs to the user.
+    // Cancel recognition without detaching the target of that native click.
+    if (voiceRun?.nutInserted?.some((row) => row.contains(event.target))) voiceRun.keepNutSection = true;
+    cancelVoice();
+  }, true);
+  searchField.addEventListener("pointerdown", () => { cancelVoice(); resetVoiceHint(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cancelVoice(); });
+  window.addEventListener("pagehide", cancelVoice);
   byId("custom-name").oninput = (event) => event.target.setCustomValidity("");
   if (hasItems() && !needsApproval(state.language)) openCard();
   else {

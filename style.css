@@ -77,7 +77,7 @@ h1{font:500 clamp(2.1rem,7vw,2.75rem)/1.1 Georgia,serif;margin:1.1rem 0 .22rem}h
   pointer-events: none;
 }
 @media (forced-colors: active) {
-  .search:focus-within { outline: 2px solid Highlight; }
+  .search:not(#ingredient-search):focus-within { outline: 2px solid Highlight; }
 }ul{padding:0;list-style:none;margin:0}.results{border-radius:16px;overflow:hidden;margin-top:1rem;background:var(--paper);color:var(--ink)}:is(.results, .legumes-items) label{display:flex;align-items:center;gap:14px;padding:7px 14px;min-height:62px;cursor:pointer}:is(.results, .legumes-items) li+li{border-top:1px solid var(--ingredient-divider, #59463726)}:is(.results, .legumes-items) input[type="checkbox"] {
   appearance: none;
   display: grid;
@@ -459,10 +459,12 @@ body { padding-bottom: var(--keyboard-inset, 0px); }
     margin-inline-start: 23px;
     box-shadow: 0 6px 22px #0009;
   }
-  /* A page scrollbar that comes and goes with the list length (long catalogue,
-     short search results) must not shift the columns or the button. */
-  html:has(.setup:not([hidden])) { scrollbar-gutter: stable; }
 }
+
+/* On systems with native scrollbar gutters, filtering can shorten the page
+   enough to remove the scrollbar. Keep the editor's horizontal position fixed
+   at every width; overlay scrollbars still take no space. */
+html:has(.setup:not([hidden])) { scrollbar-gutter: stable; }
 
 .front:focus-visible { outline-offset: -5px; }
 
@@ -528,6 +530,7 @@ html, body {
   color: inherit;
 }
 #toggle-search[aria-expanded="true"] { cursor: text; }
+#toggle-search, #close-search, #voice-mic { -webkit-tap-highlight-color: transparent; }
 
 @media (max-width: 799px) {
   /* The title and subtitle are the empty placeholder of the selected block.
@@ -596,16 +599,26 @@ header:has(#header-search.is-open) > :is(#edit, span) {
   transform: translateY(-50%);
   width: 46px;
   height: 46px;
-  border: 1px solid #e3bb8240;
+  border: 0;
   border-radius: 25px;
   background: #211b16;
-  transition: width .26s cubic-bezier(.2,.7,.3,1), background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+  transition: width .26s cubic-bezier(.2,.7,.3,1), background-color .2s ease;
 }
 #header-search.is-open {
   width: 100%;
   background: #29221d;
-  border-color: #db9b70;
-  box-shadow: 0 0 0 2px #db9b7040;
+}
+/* The fill defines the pill. Only a real keyboard interaction requests a
+   visible search focus indicator; touch and pointer keep the clear surface. */
+#header-search.is-open[data-keyboard-focus]:has(#search:focus) {
+  outline: 2px solid #ef945a;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  #header-search.is-open:has(#search:focus) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 #ingredient-search {
   height: 100%;
@@ -693,7 +706,7 @@ header:has(#header-search.is-open) > :is(#edit, span) {
 @media (prefers-reduced-motion: no-preference) {
   .setup.is-searching > #results { animation: enter-search-results .21s cubic-bezier(.2,.7,.3,1); }
   @keyframes enter-search-results {
-    from { opacity: .35; translate: 20px 0; }
+    from { opacity: .65; }
   }
 }
 
@@ -1137,3 +1150,182 @@ header:has(#header-search.is-open) > :is(#edit, span) {
   flex-basis: 40px;
 }
 #ingredients:has(> li:nth-child(6)) small { margin-top: 2px; }
+
+/* Keep the existing search pill; only its trailing controls gain a mic. */
+#voice-mic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #e3c4a8;
+}
+#voice-mic svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  fill: none;
+}
+#voice-mic:focus-visible { outline-offset: -6px; }
+/* One 17px light inside the existing 44px mic control; visual only. It
+   cannot reflow the search field, receive input, or appear before capture. */
+#voice-mic[data-voice-state] svg { opacity: 0; }
+#voice-mic[data-voice-state]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 17px;
+  block-size: 17px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 31% 26%, #ffe5c7e6, #ffe5c700 46%),
+    conic-gradient(from 40deg, #b85f82, #694c98, #a46595, #dc8162, #f1bc7e, #b85f82);
+  box-shadow: 0 2px 6px #a4647840;
+  pointer-events: none;
+}
+#voice-mic[data-voice-state="processing"]::after { filter: brightness(1.18); }
+@media (prefers-reduced-motion: no-preference) {
+  #voice-mic[data-voice-state]::after { animation: voice-orb-rotate 1.8s linear infinite; }
+  #voice-mic[data-voice-state="processing"]::after { animation-duration: 1.05s; }
+  @keyframes voice-orb-rotate { to { rotate: 1turn; } }
+}
+@media (forced-colors: active) {
+  #voice-mic[data-voice-state]::after {
+    forced-color-adjust: none;
+    background: ButtonText;
+    box-shadow: none;
+    animation: none;
+  }
+}
+
+
+/* A read-only preview occupies the existing text slot, never the real input.
+   Pin ellipsis separately so it remains visible even on a 320px display. */
+#voice-transcript {
+  position: absolute;
+  inset: 0 95px 0 49px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  color: #e9d7c6;
+  pointer-events: none;
+  user-select: none;
+}
+#voice-transcript-words {
+  direction: ltr;
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: pre;
+}
+#voice-transcript[data-overflow] #voice-transcript-words {
+  mask-image: linear-gradient(to right, transparent, #000 12px);
+}
+#voice-transcript-words mark {
+  color: #f0a979;
+  background: none;
+  font-weight: 650;
+}
+#voice-transcript-tail { flex: none; color: #c4a995; }
+#voice-transcript[data-voice-hint] { color: #cdb8a7; font-size: .84rem; }
+#voice-transcript[data-voice-hint] #voice-transcript-words { text-overflow: ellipsis; }
+#voice-transcript[data-voice-hint] #voice-transcript-tail { display: none; }
+#ingredient-search:has(#voice-transcript:not([hidden])) > #search {
+  color: transparent;
+  caret-color: transparent;
+}
+#ingredient-search:has(#voice-transcript:not([hidden])) > #search::before { visibility: hidden; }
+
+/* One fixed slot with out-of-flow presentation rows, so an entering
+   row never inherits the exiting row's height or moves the catalogue. */
+#voice-projection {
+  position: fixed;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+  pointer-events: none;
+  max-block-size: calc(100dvh - 155px);
+}
+#voice-projection:has(> li:nth-child(5)) { overflow: clip; }
+#voice-projection > li {
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  border: 0;
+  border-radius: 13px;
+  box-shadow: 0 16px 32px #38241965;
+  background: #fff6e8;
+}
+#voice-projection > li[data-voice-retiring] { z-index: 1; }
+#voice-projection > li > :is(label,.legumes-row),
+#voice-projection > li > :is(label,.legumes-row):has(input:checked) {
+  background: #fff6e8;
+  border-radius: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  #voice-projection > li { box-shadow: none; }
+}
+@media (forced-colors: active) {
+  #voice-transcript[data-overflow] #voice-transcript-words {
+  mask-image: linear-gradient(to right, transparent, #000 12px);
+}
+#voice-transcript-words mark { color: MarkText; background: Mark; }
+}
+
+/* Voice feedback uses the existing row and checkbox, with one soft shadow. */
+#results > li { position: relative; }
+#results > li > :is(label, .legumes-row) {
+  transform-origin: center center;
+  transition: background-color 190ms ease, transform 265ms cubic-bezier(.22,.76,.34,1),
+    box-shadow 245ms ease, border-radius 220ms ease;
+}
+#results:has(> li:is(.voice-lift, .voice-settle)) { overflow: visible; isolation: isolate; }
+#results:has(> li:is(.voice-lift, .voice-settle)) > li:first-child:not(.voice-lift) > :is(label, .legumes-row) { border-radius: 16px 16px 0 0; }
+#results:has(> li:is(.voice-lift, .voice-settle)) > #custom { border-radius: 0 0 16px 16px; overflow: hidden; }
+#results > li:is(.voice-lift, .voice-settle) { z-index: 4; }
+#results > li.voice-lift > :is(label, .legumes-row),
+#results > li.voice-lift > :is(label, .legumes-row):has(input:checked) {
+  transform: translateY(-6px) scale(1.04);
+  border-radius: 12px;
+  background: #fff6e8;
+  box-shadow: 0 13px 29px #38241952;
+  transition: background-color 160ms ease, transform 170ms cubic-bezier(.16,.84,.26,1),
+    box-shadow 170ms ease, border-radius 140ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  #results > li > :is(label, .legumes-row) { transition: none; }
+  #results:has(> li:is(.voice-lift, .voice-settle)) { overflow: hidden; }
+  #results > li.voice-lift > :is(label, .legumes-row),
+  #results > li.voice-lift > :is(label, .legumes-row):has(input:checked) {
+    transform: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff6e8;
+  }
+}
+
+
+/* The native check is already saved when its mark draws. Neither the size of
+   the circle nor its row changes; reduced-motion keeps the normal tick. */
+@media (prefers-reduced-motion: no-preference) {
+  #results input.voice-check-commit:checked::after {
+    animation: voice-check-draw 216ms cubic-bezier(.18,.78,.3,1) both;
+  }
+  @keyframes voice-check-draw {
+    from { opacity: .1; transform: translateY(-1px) rotate(42deg) scale(.35); }
+    to { opacity: 1; transform: translateY(-1px) rotate(42deg) scale(1); }
+  }
+}
