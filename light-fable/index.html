@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f0eb">
+  <meta name="robots" content="noindex, nofollow">
+  <title>SafePlate Light</title>
+  <link rel="stylesheet" href="light.css?v=fable-20">
+  <script defer src="../catalog.js"></script>
+  <script defer src="voice.js"></script>
+  <script defer src="../vendor/qrcode.js"></script>
+  <script defer src="light.js?v=fable-7"></script>
+</head>
+<body>
+  <header class="masthead">
+    <details id="navigation">
+      <summary aria-label="Menu"><svg viewBox="0 0 44 44" width="44" height="44" fill="none" aria-hidden="true"><circle cx="22" cy="22" r="21.5" fill="#fff" stroke="#e7e7e4" stroke-width="1"/><path d="M13.5 17h11M13.5 22h17M13.5 27h7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></summary>
+      <nav>
+        <button type="button" data-copy="allergenTitle"></button>
+        <button type="button" data-copy="noteTitle"></button>
+        <button type="button" data-copy="cardTitle"></button>
+        <hr>
+        <label class="language-control">
+          <span class="sr-only" data-copy="language"></span>
+          <span class="language-select">
+            <select id="language" aria-label="Card language"><option value="en" lang="en">English</option><option value="it" lang="it">Italiano</option></select>
+          </span>
+        </label>
+      </nav>
+    </details>
+    <span class="wordmark">SafePlate</span>
+    <button id="search-open" class="lens" type="button" aria-controls="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <span class="sr-only" data-copy="search"></span>
+    </button>
+  </header>
+  <main>
+    <p class="sr-only" id="step-progress"></p>
+    <section id="allergens" class="step" aria-labelledby="allergen-title">
+      <div class="intro">
+        <h1 id="allergen-title" tabindex="-1" data-copy="allergenTitle"></h1>
+        <p data-copy="allergenHint"></p>
+      </div>
+      <div class="work">
+        <div class="search-dock"><div class="catalog-controls">
+          <label class="search">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+            <span class="sr-only" data-copy="search"></span><input id="search" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+          <button id="voice-toggle" type="button" aria-expanded="false" aria-controls="voice">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+            <span class="sr-only" data-copy="voice"></span>
+          </button>
+        </div></div>
+        <section id="voice" class="voice" hidden>
+          <div class="voice-header">
+            <label>
+              <span class="sr-only" data-copy="speechLanguage"></span>
+              <span class="language-select">
+                <select id="voice-language">
+                  <option value="en-US" lang="en">English</option><option value="it-IT" lang="it">Italiano</option><option value="ru-RU" lang="ru">Русский</option>
+                </select>
+              </span>
+            </label>
+            <button id="listen" class="pill" type="button" hidden></button>
+          </div>
+          <form id="voice-form">
+            <label class="sr-only" for="transcript" data-copy="transcript"></label>
+            <textarea id="transcript" rows="2" maxlength="320"></textarea>
+            <button class="pill" type="submit" data-copy="reviewText"></button>
+          </form>
+          <p id="voice-status" class="meta" role="status"></p>
+          <div id="voice-matches"></div>
+        </section>
+        <div id="voice-feedback" class="feedback" hidden><span id="voice-feedback-text" role="status"></span><button id="undo" class="quiet" type="button" data-copy="undo"></button></div>
+        <span id="count" class="sr-only" role="status"></span>
+        <ul id="results" class="rows" aria-label="Ingredients"></ul>
+        <p id="no-results" class="empty" data-copy="noResults" hidden></p>
+      </div>
+    </section>
+    <section id="note-step" class="step" aria-labelledby="note-title" hidden>
+      <div class="intro">
+        <h1 id="note-title" tabindex="-1" data-copy="noteTitle"></h1>
+        <p data-copy="noteHint"></p>
+      </div>
+      <div class="work">
+        <label class="note-label" for="note" data-copy="noteLabel"></label>
+        <textarea id="note" rows="6" maxlength="240" aria-describedby="note-help note-count"></textarea>
+        <div class="field-meta"><span id="note-help" data-copy="noteHelp"></span><span id="note-count">0 / 240</span></div>
+      </div>
+    </section>
+    <section id="card" class="step" aria-labelledby="card-title" hidden>
+      <h1 id="card-title" class="sr-only" tabindex="-1" data-copy="cardTitle"></h1>
+      <div class="work card-sheet" id="card-sheet"></div>
+    </section>
+    <footer class="actions" aria-label="Step actions">
+      <button id="back" class="back" type="button" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+        <span class="sr-only" data-copy="back"></span>
+      </button>
+      <button id="clear-all" class="secondary" type="button" aria-haspopup="dialog" data-copy="clearShort" hidden></button>
+      <button id="next" class="primary" type="button"></button>
+    </footer>
+  </main>
+  <dialog id="group" class="sheet" aria-labelledby="group-title">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="dialog-head">
+      <div><h2 id="group-title"></h2><p id="group-caption" class="meta"></p></div>
+      <button id="group-close" type="button" data-copy="done" autofocus></button>
+    </div>
+    <ul id="group-rows" class="rows"></ul>
+  </dialog>
+  <dialog id="confirm" class="sheet" aria-labelledby="confirm-title" aria-describedby="confirm-detail">
+    <h2 id="confirm-title" data-copy="confirmClear"></h2>
+    <p id="confirm-detail" class="meta"></p>
+    <div class="confirm-actions">
+      <button id="confirm-ok" class="destructive" type="button" data-copy="clear"></button>
+      <button id="confirm-cancel" class="pill" type="button" data-copy="cancel" autofocus></button>
+    </div>
+  </dialog>
+</body>
+</html>
